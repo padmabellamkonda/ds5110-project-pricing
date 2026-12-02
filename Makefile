@@ -1,4 +1,4 @@
-.PHONY: all data env audit eda site sqlite train test
+.PHONY: all data env audit validate eda site sqlite train test
 RELEASE_URL = https://github.com/padmabellamkonda/ds5110-project-pricing/releases/download/v0.1-data
 
 SHA_CHECK := $(shell command -v sha256sum >/dev/null 2>&1 && echo "sha256sum -c" || echo "shasum -a 256 -c")
@@ -24,8 +24,14 @@ data:
 	done
 	$(SHA_CHECK) MANIFEST.sha256
 #ADDED - Wk 2
+# Profile the data, then check the validation rules. The build stops if a rule is violated.
 audit: data
 	$(PYTHON) src/audit.py
+	$(PYTHON) src/validate.py
+
+# Only the validation rules (also writes docs/validation_report.md).
+validate: data
+	$(PYTHON) src/validate.py
 
 eda: data
 	$(PYTHON) src/eda.py

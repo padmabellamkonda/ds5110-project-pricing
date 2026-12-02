@@ -36,9 +36,14 @@ git clone https://github.com/padmabellamkonda/ds5110-project-pricing.git
 cd ds5110-project-pricing
 make env    # create .venv and install the pinned requirements.txt
 make data   # download the frozen snapshots into data/raw/ and verify them against MANIFEST.sha256
+make audit  # data profile (docs/data_audit.md), then the validation rules (docs/validation_report.md)
+make test   # unit tests for the validation rules
 ```
 
 `make data` is safe to re-run: it only downloads files that are missing, stops at the first failed download, and ends by checking every file's SHA-256. `make all` runs the data download, the audit, the SQLite load, the tests, the baseline model, the EDA figures and the site figure. 
+
+`make audit` stops with exit code 1 if an **error** rule in `src/validate.py` is violated, and prints the rule, snapshot, number of bad rows and example ids. **Warn** rules are known problems in the scraped data (for example a placeholder `maximum_nights` of 2,147,483,647); they are counted in `docs/validation_report.md` and do not stop the build. `python3 src/validate.py --strict` makes them fail too.
+
 # Team 
 
 Roles by phase (from the project rotation):
@@ -63,7 +68,7 @@ Roles by phase (from the project rotation):
 |---|---|---|---|
 | Ehsanul | Data Lead | Built reproducible data audit script (`src/audit.py`), wired `make audit` into `Makefile`, and generated `docs/data_audit.md` covering schema, missingness, price/spatial anomalies, and cross-snapshot drift (`2026-06-15` vs. `2026-09-19`). |  [PR #6](https://github.com/padmabellamkonda/ds5110-project-pricing/pull/6), [PR #7 Review](https://github.com/padmabellamkonda/ds5110-project-pricing/pull/7)
 | Padma | Delivery Lead | Built EDA script (`src/eda.py`) generating 6 price and spatial distribution figures, wired `eda` and `site` targets into `Makefile`, created the GitHub Pages site (`docs/index.md` and `docs/figures/1_price_distribution.png`), and updated the AI use statement in `README.md`. | [PR #6 Review](https://github.com/padmabellamkonda/ds5110-project-pricing/pull/6) [PR #7 Review](https://github.com/padmabellamkonda/ds5110-project-pricing/pull/7) |
-| Sandeep |
+| Sandeep | Data Lead (rotation) | Wrote the validation suite `src/validate.py`: 23 blocking error rules and 10 known-issue warnings per snapshot, with `make audit` stopping when an error rule fails. Added `tests/test_validate.py` (37 tests: every rule is broken on purpose and must fail with a clear message) and `pytest.ini`, and wired `validate` and `test` into the `Makefile`. Reviewed PR #6. | [PR: validation suite and tests](https://github.com/padmabellamkonda/ds5110-project-pricing/pulls?q=is%3Apr+author%3Assjayakumar) |
 
 ## Week of Dec 4 to 9
 
