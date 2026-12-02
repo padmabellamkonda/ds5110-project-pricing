@@ -62,7 +62,7 @@ Roles by phase (from the project rotation):
 
 | Student | Role | Contributions Summary | Links
 |---|---|---|---|
-| Ehsanul | Data Lead | Built reproducible data audit script (`src/audit.py`), wired `make audit` into `Makefile`, and generated `docs/data_audit.md` covering schema, missingness, price/spatial anomalies, and cross-snapshot drift (`2026-06-15` vs. `2026-09-19`). | [#<PR_NUMBER>](https://github.com/padmabellamkonda/ds5110-project-pricing/pull/<PR_NUMBER>) |
+| Ehsanul | Data Lead | Built reproducible data audit script (`src/audit.py`), wired `make audit` into `Makefile`, and generated `docs/data_audit.md` covering schema, missingness, price/spatial anomalies, and cross-snapshot drift (`2026-06-15` vs. `2026-09-19`). |  | [#6](https://github.com/padmabellamkonda/ds5110-project-pricing/pull/6)
 | Padma | 
 | Sandeep |
 
