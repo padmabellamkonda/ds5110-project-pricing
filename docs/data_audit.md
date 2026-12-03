@@ -26,6 +26,7 @@ Generated automatically by `src/audit.py` from verified raw snapshots in `data/r
 | `accommodates` | `int64` | `int64` | 0.00% | 0.00% |
 | `bedrooms` | `float64` | `float64` | 28.80% | 0.00% |
 | `bathrooms` | `float64` | `float64` | 23.53% | 100.00% |
+| `bathrooms_text` | `str` | `float64 (parsed count)` | 0.80% | 0.66% |
 | `minimum_nights` | `int64` | `int64` | 0.00% | 0.89% |
 | `maximum_nights` | `int64` | `int64` | 0.00% | 0.89% |
 | `review_scores_rating` | `float64` | `float64` | 20.58% | 18.06% |
@@ -55,10 +56,11 @@ Generated automatically by `src/audit.py` from verified raw snapshots in `data/r
 - **New listings (only in `2026-09-19`):** 408
 - **Columns only in `2026-06-15`:** `[]`
 - **Columns only in `2026-09-19`:** `[]`
+- **Values & null-rate drift (despite identical column names):** Numeric `bathrooms` shifts from `23.53%` null (`2026-06-15`) to `100.00%` null (`2026-09-19`), whereas `bathrooms_text` remains populated across both snapshots (`0.80%` unparsed/null in June; `0.66%` in September). Conversely, `bedrooms` drops from `28.80%` null in June to `0.00%` null in September.
 
 ## 5. Canonical Cleaning & Filtering Rules for Milestone 3
 
-1. **Target (`price`) parsing:** Strip leading `$` and `,`, cast to `float64`, and exclude rows where `price` is null or `<= 0` from supervised price-modeling splits.
+1. **Target (`price`) parsing & missingness mechanism:** Strip leading `$` and `,`, cast to `float64`, and exclude rows where `price` is null or `<= 0` from supervised price-modeling splits. Missing `price` values (`685` in June; `882` in September) are **not MCAR**: they depend systematically on observed listing availability (e.g., `341` of `341` June listings with `availability_365 == 0` have null `price`), so our model describes only active listings that display a nightly price.
 2. **Extreme outlier handling:** Flag `price > $2,500/night` for sensitivity analysis (log-price target `log(price)` is primary; raw-dollar sensitivity excludes `> $10,000/night` errors).
 3. **Spatial & neighbourhood validation:** Require `neighbourhood_cleansed` to match canonical Boston neighbourhoods in `neighbourhoods.geojson` and coordinates to fall within `[42.22, 42.40]` lat and `[-71.20, -70.92]` lon.
-4. **Missing predictor imputation:** Impute numeric structural features (`bedrooms`, `bathrooms`, `review_scores_rating`) within `(neighbourhood_cleansed, room_type)` strata alongside missingness indicator flags.
+4. **Missing predictor imputation:** Parse numeric bathroom counts from `bathrooms_text` (e.g., `"1.5 baths" -> 1.5`, `"Shared half-bath" -> 0.5`) rather than imputing the unpopulated `bathrooms` column, then impute residual missing numeric structural features (`bedrooms`, parsed `bathrooms_text`, `review_scores_rating`) within `(neighbourhood_cleansed, room_type)` strata alongside missingness indicator flags.

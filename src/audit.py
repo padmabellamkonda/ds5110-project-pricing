@@ -14,6 +14,7 @@ CORE_COLS = [
     "accommodates",
     "bedrooms",
     "bathrooms",
+    "bathrooms_text",
     "minimum_nights",
     "maximum_nights",
     "review_scores_rating",
@@ -35,6 +36,14 @@ def parse_price(series: pd.Series) -> pd.Series:
     return pd.to_numeric(cleaned, errors="coerce")
 
 
+def parse_bathrooms_text(series: pd.Series) -> pd.Series:
+    s = series.astype("string").str.lower().str.strip()
+    extracted = s.str.extract(r"(\d+(?:\.\d+)?)", expand=False)
+    nums = pd.to_numeric(extracted, errors="coerce")
+    is_half = nums.isna() & s.str.contains("half", na=False)
+    return nums.where(~is_half, 0.5)
+
+
 def audit_snapshot(snap: str) -> dict:
     listings_path = RAW_DIR / f"{snap}_listings.csv.gz"
     calendar_path = RAW_DIR / f"{snap}_calendar.csv.gz"
@@ -42,8 +51,10 @@ def audit_snapshot(snap: str) -> dict:
     geo_path = RAW_DIR / f"{snap}_neighbourhoods.geojson"
 
     listings = pd.read_csv(listings_path, low_memory=False)
-    calendar = pd.read_csv(calendar_path, usecols=["listing_id", "date"], low_memory=False)
-    reviews = pd.read_csv(reviews_path, usecols=["id", "listing_id"], low_memory=False)
+    calendar = pd.read_csv(calendar_path, usecols=[
+                           "listing_id", "date"], low_memory=False)
+    reviews = pd.read_csv(reviews_path, usecols=[
+                          "id", "listing_id"], low_memory=False)
     with open(geo_path, "r", encoding="utf-8") as f:
         geo = json.load(f)
 
@@ -56,6 +67,14 @@ def audit_snapshot(snap: str) -> dict:
     # Price parsing & anomalies
     price_num = parse_price(listings["price"])
     valid_pos_price = price_num[price_num > 0]
+    zero_avail_null_price = int(
+        ((listings["availability_365"] == 0) & price_num.isna()).sum()
+    )
+    zero_avail_total = int((listings["availability_365"] == 0).sum())
+
+    # Parsed bathrooms_text check
+    baths_parsed = parse_bathrooms_text(listings["bathrooms_text"])
+    baths_text_null_pct = baths_parsed.isna().mean() * 100
 
     # Coordinate & neighbourhood checks
     lat_ok = listings["latitude"].between(LAT_MIN, LAT_MAX)
@@ -65,7 +84,8 @@ def audit_snapshot(snap: str) -> dict:
 
     # Calendar checks
     cal_dups = int(calendar.duplicated(subset=["listing_id", "date"]).sum())
-    cal_orphan_listings = int((~calendar["listing_id"].isin(listings["id"])).sum())
+    cal_orphan_listings = int(
+        (~calendar["listing_id"].isin(listings["id"])).sum())
 
     # Missingness table for core columns
     miss_rows = []
@@ -73,8 +93,14 @@ def audit_snapshot(snap: str) -> dict:
         if col in listings.columns:
             null_pct = listings[col].isna().mean() * 100
             raw_dtype = str(listings[col].dtype)
-            parsed_dtype = "float64 (parsed $)" if col == "price" else raw_dtype
-            miss_rows.append((col, raw_dtype, parsed_dtype, f"{null_pct:.2f}%"))
+            if col == "price":
+                parsed_dtype = "float64 (parsed $)"
+            elif col == "bathrooms_text":
+                parsed_dtype = "float64 (parsed count)"
+            else:
+                parsed_dtype = raw_dtype
+            miss_rows.append(
+                (col, raw_dtype, parsed_dtype, f"{null_pct:.2f}%"))
         else:
             miss_rows.append((col, "MISSING", "N/A", "100.00%"))
 
@@ -92,6 +118,9 @@ def audit_snapshot(snap: str) -> dict:
         "reviews_unique_id": int(reviews["id"].nunique()),
         "geo_features": len(geo.get("features", [])),
         "price_nulls": int(price_num.isna().sum()),
+        "zero_avail_null_price": zero_avail_null_price,
+        "zero_avail_total": zero_avail_total,
+        "baths_text_null_pct": baths_text_null_pct,
         "price_zero": int((price_num == 0).sum()),
         "price_gt_2500": int((price_num > 2500).sum()),
         "price_gt_10000": int((price_num > 10000).sum()),
@@ -146,7 +175,8 @@ def main() -> None:
 
     s2_miss_map = {row[0]: row[3] for row in s2["miss_rows"]}
     for col, raw_dt, parsed_dt, null_s1 in s1["miss_rows"]:
-        lines.append(f"| `{col}` | `{raw_dt}` | `{parsed_dt}` | {null_s1} | {s2_miss_map[col]} |")
+        lines.append(
+            f"| `{col}` | `{raw_dt}` | `{parsed_dt}` | {null_s1} | {s2_miss_map[col]} |")
 
     lines.extend([
         "",
@@ -174,13 +204,27 @@ def main() -> None:
         f"- **New listings (only in `2026-09-19`):** {only_s2:,}",
         f"- **Columns only in `2026-06-15`:** `{cols_only_s1}`",
         f"- **Columns only in `2026-09-19`:** `{cols_only_s2}`",
+        (
+            f"- **Values & null-rate drift (despite identical column names):** Numeric `bathrooms` shifts from "
+            f"`23.53%` null (`2026-06-15`) to `100.00%` null (`2026-09-19`), whereas `bathrooms_text` remains "
+            f"populated across both snapshots (`{s1['baths_text_null_pct']:.2f}%` unparsed/null in June; "
+            f"`{s2['baths_text_null_pct']:.2f}%` in September). Conversely, `bedrooms` drops from `28.80%` null "
+            f"in June to `0.00%` null in September."
+        ),
         "",
         "## 5. Canonical Cleaning & Filtering Rules for Milestone 3",
         "",
-        "1. **Target (`price`) parsing:** Strip leading `$` and `,`, cast to `float64`, and exclude rows where `price` is null or `<= 0` from supervised price-modeling splits.",
+        (
+            f"1. **Target (`price`) parsing & missingness mechanism:** Strip leading `$` and `,`, cast to `float64`, "
+            f"and exclude rows where `price` is null or `<= 0` from supervised price-modeling splits. Missing `price` "
+            f"values (`{s1['price_nulls']:,}` in June; `{s2['price_nulls']:,}` in September) are **not MCAR**: they "
+            f"depend systematically on observed listing availability (e.g., `{s1['zero_avail_null_price']:,}` of "
+            f"`{s1['zero_avail_total']:,}` June listings with `availability_365 == 0` have null `price`), so our model "
+            f"describes only active listings that display a nightly price."
+        ),
         "2. **Extreme outlier handling:** Flag `price > $2,500/night` for sensitivity analysis (log-price target `log(price)` is primary; raw-dollar sensitivity excludes `> $10,000/night` errors).",
         "3. **Spatial & neighbourhood validation:** Require `neighbourhood_cleansed` to match canonical Boston neighbourhoods in `neighbourhoods.geojson` and coordinates to fall within `[42.22, 42.40]` lat and `[-71.20, -70.92]` lon.",
-        "4. **Missing predictor imputation:** Impute numeric structural features (`bedrooms`, `bathrooms`, `review_scores_rating`) within `(neighbourhood_cleansed, room_type)` strata alongside missingness indicator flags.",
+        "4. **Missing predictor imputation:** Parse numeric bathroom counts from `bathrooms_text` (e.g., `\"1.5 baths\" -> 1.5`, `\"Shared half-bath\" -> 0.5`) rather than imputing the unpopulated `bathrooms` column, then impute residual missing numeric structural features (`bedrooms`, parsed `bathrooms_text`, `review_scores_rating`) within `(neighbourhood_cleansed, room_type)` strata alongside missingness indicator flags.",
     ])
 
     OUT_MD.parent.mkdir(parents=True, exist_ok=True)
