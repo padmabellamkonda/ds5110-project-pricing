@@ -14,3 +14,6 @@ __pycache__/
 .ipynb_checkpoints/
 .pytest_cache/
 .DS_Store
+
+# Derived EDA figures, rebuilt by make eda
+reports/eda/*.png
