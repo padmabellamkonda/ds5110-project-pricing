@@ -97,6 +97,7 @@ Inside Airbnb, Boston, https://insideairbnb.com/get-the-data/. Licensed CC BY 4.
 ## Use of AI assistants
 
 - **Claude Code (Anthropic):** used by Sandeep for the delivery work: drafting the repo skeleton, the Makefile targets and the README run instructions, and for checking the team repository's state on GitHub. Sandeep reviewed and edited the output and is responsible for it.
+- **Claude Code (Anthropic):** Wk2 - used by Padma for the delivery work: helping put together eda.py, the Makefile targets and the README run instructions. Also used for understanding what changes to make to Makefile. Padma reviewed and edited the output and is responsible for it.
 
 ## Attribution
 
