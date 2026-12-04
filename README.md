@@ -58,7 +58,7 @@ Roles by phase (from the project rotation):
 | Padma | Model Lead | Added readme, answered what the data cannot answer, answered the proposal question, added contribution log to track, reviewed PRs | [PR #4 Review] (https://github.com/padmabellamkonda/ds5110-project-pricing/pull/4), merged previous branch
 | Sandeep | Delivery Lead | Built the repo skeleton: pinned `requirements.txt`, folder stubs for `sql/`, `src/`, `tests/` and `docs/`, and the Makefile `env` and `all` targets. Reviewed PR #1. Filled in the README run instructions, AI use statement and attribution. | [PR #2](https://github.com/padmabellamkonda/ds5110-project-pricing/pull/2), [commit 2043219](https://github.com/padmabellamkonda/ds5110-project-pricing/commit/2043219cfa69cf1018239f573c2bc47f813d9aa3), [PR #1 review](https://github.com/padmabellamkonda/ds5110-project-pricing/pull/1#pullrequestreview-5948488321) |
 
-## Week of Nov 24 to 30 
+## Week of Nov 24 to Dec 03
 
 | Student | Role | Contributions Summary | Links
 |---|---|---|---|
