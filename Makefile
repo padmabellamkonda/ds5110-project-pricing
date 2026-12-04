@@ -1,8 +1,4 @@
-<<<<<<< HEAD
 .PHONY: all data env audit eda site
-=======
-.PHONY: all data env audit
->>>>>>> main
 
 RELEASE_URL = https://github.com/padmabellamkonda/ds5110-project-pricing/releases/download/v0.1-data
 
@@ -29,7 +25,6 @@ data:
 		fi; \
 	done
 	$(SHA_CHECK) MANIFEST.sha256
-<<<<<<< HEAD
 #ADDED - Wk 2
 audit: data
 	$(PYTHON) src/audit.py
@@ -40,8 +35,3 @@ eda: data
 site: eda
 	mkdir -p docs/figures
 	cp reports/eda/1_price_distribution.png docs/figures/
-=======
-
-audit: data
-	$(PYTHON) src/audit.py
->>>>>>> main
