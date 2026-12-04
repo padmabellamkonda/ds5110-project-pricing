@@ -62,11 +62,11 @@ Roles by phase (from the project rotation):
 
 | Student | Role | Contributions Summary | Links
 |---|---|---|---|
-| Ehsanul | Data Lead | Built reproducible data audit script (`src/audit.py`), wired `make audit` into `Makefile`, and generated `docs/data_audit.md` covering schema, missingness, price/spatial anomalies, and cross-snapshot drift (`2026-06-15` vs. `2026-09-19`). |  | [#6](https://github.com/padmabellamkonda/ds5110-project-pricing/pull/6)
+| Ehsanul | Data Lead | Built reproducible data audit script (`src/audit.py`), wired `make audit` into `Makefile`, and generated `docs/data_audit.md` covering schema, missingness, price/spatial anomalies, and cross-snapshot drift (`2026-06-15` vs. `2026-09-19`). |  [PR #6](https://github.com/padmabellamkonda/ds5110-project-pricing/pull/6), [PR #7 Review](https://github.com/padmabellamkonda/ds5110-project-pricing/pull/7)
 | Padma | 
 | Sandeep |
 
-## Week of Dec 1 to 7 
+## Week of Dec 4 to 9
 
 | Student |
 |---|---|---|---|
@@ -74,7 +74,7 @@ Roles by phase (from the project rotation):
 | Padma | 
 | Sandeep |
 
-## Week of Dec 8 to 14
+## Week of Dec 10 to 17
 
 | Student |
 |---|---|---|---|
@@ -82,13 +82,6 @@ Roles by phase (from the project rotation):
 | Padma | 
 | Sandeep |
 
-## Week of Dec 15 to 17 
-
-| Student |
-|---|---|---|---|
-| Ehsanul | 
-| Padma | 
-| Sandeep |
 
 ## Data
 
