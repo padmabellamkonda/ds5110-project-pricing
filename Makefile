@@ -1,5 +1,4 @@
-.PHONY: all data env audit eda site
-
+.PHONY: all data env audit eda site sqlite train test
 RELEASE_URL = https://github.com/padmabellamkonda/ds5110-project-pricing/releases/download/v0.1-data
 
 SHA_CHECK := $(shell command -v sha256sum >/dev/null 2>&1 && echo "sha256sum -c" || echo "shasum -a 256 -c")
@@ -9,8 +8,7 @@ FILES = 2026-06-15_listings.csv.gz 2026-06-15_calendar.csv.gz 2026-06-15_reviews
 
 PYTHON := $(shell command -v python3 >/dev/null 2>&1 && echo "python3" || echo "python")
 
-all: data audit eda site
-
+all: data audit sqlite test train eda site
 env:
 	$(PYTHON) -m venv .venv
 	.venv/bin/pip install -r requirements.txt
@@ -35,9 +33,11 @@ eda: data
 site: eda
 	mkdir -p docs/figures
 	cp reports/eda/1_price_distribution.png docs/figures/
+sqlite: data
+	$(PYTHON) src/load_sqlite.py
 
-sqlite:
-	python src/load_sqlite.py
+train: sqlite
+	$(PYTHON) src/train.py
 
-train:
-	python src/train.py
+test: sqlite
+	$(PYTHON) -m pytest tests

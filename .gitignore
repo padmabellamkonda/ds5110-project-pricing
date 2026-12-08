@@ -17,3 +17,4 @@ __pycache__/
 
 # Derived EDA figures, rebuilt by make eda
 reports/eda/*.png
+data/processed/*

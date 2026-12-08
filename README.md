@@ -38,8 +38,7 @@ make env    # create .venv and install the pinned requirements.txt
 make data   # download the frozen snapshots into data/raw/ and verify them against MANIFEST.sha256
 ```
 
-`make data` is safe to re-run: it only downloads files that are missing, stops at the first failed download, and ends by checking every file's SHA-256. `make all` currently runs `data` only; `audit`, `model` and `site` are added at later milestones.
-
+`make data` is safe to re-run: it only downloads files that are missing, stops at the first failed download, and ends by checking every file's SHA-256. `make all` runs the data download, the audit, the SQLite load, the tests, the baseline model, the EDA figures and the site figure. 
 # Team 
 
 Roles by phase (from the project rotation):
