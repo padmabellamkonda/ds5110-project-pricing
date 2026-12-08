@@ -1,0 +1,66 @@
+{
+  "n_june_priced": 3693,
+  "n_sept_priced": 3486,
+  "june_val_dummy": {
+    "rmse_log": 0.9129,
+    "mae_log": 0.6769,
+    "rmse_usd": 350.12,
+    "mae_usd": 202.07
+  },
+  "june_val_ridge": {
+    "rmse_log": 0.3685,
+    "mae_log": 0.2804,
+    "rmse_usd": 206.06,
+    "mae_usd": 101.9
+  },
+  "sept_temporal_ridge": {
+    "rmse_log": 0.4717,
+    "mae_log": 0.3515,
+    "rmse_usd": 211.56,
+    "mae_usd": 112.71
+  },
+  "top_positive_drivers": [
+    {
+      "feature": "cat__property_type_Room in hotel",
+      "coef": 0.3808
+    },
+    {
+      "feature": "cat__neighbourhood_cleansed_Bay Village",
+      "coef": 0.2734
+    },
+    {
+      "feature": "cat__neighbourhood_cleansed_South Boston Waterfront",
+      "coef": 0.2481
+    },
+    {
+      "feature": "num__accommodates",
+      "coef": 0.221
+    },
+    {
+      "feature": "cat__room_type_Entire home/apt",
+      "coef": 0.218
+    }
+  ],
+  "top_negative_drivers": [
+    {
+      "feature": "num__minimum_nights",
+      "coef": -0.482
+    },
+    {
+      "feature": "cat__neighbourhood_cleansed_Dorchester",
+      "coef": -0.2973
+    },
+    {
+      "feature": "cat__property_type_Private room in rental unit",
+      "coef": -0.2359
+    },
+    {
+      "feature": "cat__neighbourhood_cleansed_Roslindale",
+      "coef": -0.2335
+    },
+    {
+      "feature": "cat__neighbourhood_cleansed_Hyde Park",
+      "coef": -0.2296
+    }
+  ]
+}

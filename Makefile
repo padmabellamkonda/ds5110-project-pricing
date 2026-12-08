@@ -35,3 +35,9 @@ eda: data
 site: eda
 	mkdir -p docs/figures
 	cp reports/eda/1_price_distribution.png docs/figures/
+
+sqlite:
+	python src/load_sqlite.py
+
+train:
+	python src/train.py
