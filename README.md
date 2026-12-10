@@ -54,7 +54,7 @@ Roles by phase (from the project rotation):
 | Student | Role | Contributions Summary | Links
 |---|---|---|---|
 | Ehsan | Data Lead | Verified Inside Airbnb Boston snapshots (`2026-06-15` and `2026-09-19`), validated SHA-256 checksums against `v0.1-data`, configured `.gitignore` and `data/` layout, and reviewed PR #1. | [PR #1 Review](https://github.com/padmabellamkonda/ds5110-project-pricing/pull/1), [Data Release v0.1-data](https://github.com/padmabellamkonda/ds5110-project-pricing/releases/tag/v0.1-data) |
-| Padma | Model Lead | Added readme, answered what the data cannot answer, answered the proposal question, added contribution log to track, reviewed PRs | [PR #4 Review] (https://github.com/padmabellamkonda/ds5110-project-pricing/pull/4), merged previous branch
+| Padma | Model Lead | Added readme, answered what the data cannot answer, answered the proposal question, added contribution log to track, reviewed PRs | [PR #4 Review](https://github.com/padmabellamkonda/ds5110-project-pricing/pull/4), merged previous branch
 | Sandeep | Delivery Lead | Built the repo skeleton: pinned `requirements.txt`, folder stubs for `sql/`, `src/`, `tests/` and `docs/`, and the Makefile `env` and `all` targets. Reviewed PR #1. Filled in the README run instructions, AI use statement, and attribution. | [PR #2](https://github.com/padmabellamkonda/ds5110-project-pricing/pull/2), [commit 2043219](https://github.com/padmabellamkonda/ds5110-project-pricing/commit/2043219cfa69cf1018239f573c2bc47f813d9aa3), [PR #1 review](https://github.com/padmabellamkonda/ds5110-project-pricing/pull/1#pullrequestreview-5948488321) |
 
 ## Week of Nov 24 to Dec 03
@@ -86,7 +86,7 @@ Inside Airbnb, Boston, https://insideairbnb.com/get-the-data/. Licensed CC BY 4.
 
 - **Claude Code (Anthropic):** used for the delivery work: drafting the repo skeleton, the Makefile targets and the README run instructions, and for checking the team repository's state on GitHub.
 - **Claude Code (Anthropic):** Wk2 - used for the delivery work: helping put together eda.py, the Makefile targets, and the README run instructions. Also used to understand what changes to make to the Makefile.
-- - *Claude Code (Anthropic) & Gemini (Google):* Wk3 - used for the modeling and delivery work: drafting the baseline Ridge regression pipeline (`src/`), pipeline tests (`tests/`), and organizing the prototype walkthrough documentation and contribution log in `README.md`.
+- **Claude Code (Anthropic) & Gemini (Google):* Wk3 - used for the modeling and delivery work: drafting the baseline Ridge regression pipeline (`src/`), pipeline tests (`tests/`), and organizing the prototype walkthrough documentation and contribution log in `README.md`.
 
 ## Attribution
 
