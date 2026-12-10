@@ -67,10 +67,10 @@ Roles by phase (from the project rotation):
 
 ## Week of Dec 4 to 9
 
-| Student |
+| Student | Role | Contributions Summary | Links |
 |---|---|---|---|
-| Ehsanul | 
-| Padma | 
+| Ehsanul | Model / Delivery Lead | Implemented the end-to-end baseline Ridge regression pipeline (`src/`) with in-pipeline imputation, generated initial evaluation metrics (`metrics/baseline.json`), and added pipeline tests (`tests/`). | [PR #8](https://github.com/padmabellamkonda/ds5110-project-pricing/pull/8), [Commit ae27b04](https://github.com/padmabellamkonda/ds5110-project-pricing/commit/ae27b04) |
+| Padma | Delivery / Data Lead | Updated `Makefile` targets and `README.md` documentation; verified data pipeline, GitHub Pages deployment, and prototype walkthrough deliverables; reviewed PR #8. | [Commit fb8e055](https://github.com/padmabellamkonda/ds5110-project-pricing/commit/fb8e055), [PR #8 Review](https://github.com/padmabellamkonda/ds5110-project-pricing/pull/8) |
 | Sandeep |
 
 ## Week of Dec 10 to 17
