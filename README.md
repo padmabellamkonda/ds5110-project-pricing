@@ -83,7 +83,7 @@ Roles by phase (from the project rotation):
 |---|---|---|---|
 | Ehsanul | Data Lead | Built reproducible data audit script (`src/audit.py`), wired `make audit` into `Makefile`, and generated `docs/data_audit.md` covering schema, missingness, price/spatial anomalies, and cross-snapshot drift (`2026-06-15` vs. `2026-09-19`). |  [PR #6](https://github.com/padmabellamkonda/ds5110-project-pricing/pull/6), [PR #7 Review](https://github.com/padmabellamkonda/ds5110-project-pricing/pull/7)
 | Padma | Delivery Lead | Built EDA script (`src/eda.py`) generating 6 price and spatial distribution figures, wired `eda` and `site` targets into `Makefile`, created the GitHub Pages site (`docs/index.md` and `docs/figures/1_price_distribution.png`), and updated the AI use statement in `README.md`. | [PR #6 Review](https://github.com/padmabellamkonda/ds5110-project-pricing/pull/6) [PR #7 Review](https://github.com/padmabellamkonda/ds5110-project-pricing/pull/7) |
-| Sandeep | Data Lead (rotation) | Wrote the validation suite `src/validate.py`: 23 blocking error rules and 10 known-issue warnings per snapshot, with `make audit` stopping when an error rule fails. Added `tests/test_validate.py` (37 tests: every rule is broken on purpose and must fail with a clear message) and `pytest.ini`, and wired `validate` and `test` into the `Makefile`. Reviewed PR #6. | [PR: validation suite and tests](https://github.com/padmabellamkonda/ds5110-project-pricing/pulls?q=is%3Apr+author%3Assjayakumar) |
+| Sandeep | Data Lead (rotation) | Wrote the validation suite `src/validate.py`: 23 blocking error rules and 10 known-issue warnings per snapshot, with `make audit` stopping when an error rule fails. Added `tests/test_validate.py` (37 tests: every rule is broken on purpose and must fail with a clear message) and `pytest.ini`, and wired `validate` and `test` into the `Makefile`. Reviewed PR #6. | [PR #9](https://github.com/padmabellamkonda/ds5110-project-pricing/pull/9), [commit 137a3ff](https://github.com/padmabellamkonda/ds5110-project-pricing/commit/137a3ff) |
 
 ## Week of Dec 4 to 9
 
@@ -97,7 +97,7 @@ Roles by phase (from the project rotation):
 
 | Student | Role | Contributions Summary | Links |
 |---|---|---|---|
-| Sandeep | Model Lead | Built `src/model.py`: seven nested linear models on log price (intercept, neighbourhood alone, latitude/longitude alone, room type alone, neighbourhood + room type, listing features without location, and all of them), scored by 5-fold cross-validation and on the September snapshot. Added `make model`, `tests/test_model.py` (7 tests), `docs/model_results.md` and `metrics/models.json`, and filled in "What it finds" and the site page. | PR link to be added |
+| Sandeep | Model Lead | Built `src/model.py`: seven nested linear models on log price (intercept, neighbourhood alone, latitude/longitude alone, room type alone, neighbourhood + room type, listing features without location, and all of them), scored by 5-fold cross-validation and on the September snapshot. Added `make model`, `tests/test_model.py` (7 tests), `docs/model_results.md` and `metrics/models.json`, and filled in "What it finds" and the site page. | [PR #9](https://github.com/padmabellamkonda/ds5110-project-pricing/pull/9) |
 
 ## Data
 
