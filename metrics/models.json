@@ -1,0 +1,190 @@
+{
+  "n_june": 3693,
+  "n_sept": 3486,
+  "folds": 5,
+  "seed": 42,
+  "log_price_sd": {
+    "june": 0.9,
+    "sept": 0.749
+  },
+  "models": {
+    "A. Intercept only": {
+      "n_predictors": 0,
+      "r2_in_sample_june": 0.0,
+      "r2_cv_mean": -0.0023,
+      "r2_cv_sd": 0.0031,
+      "r2_sept_holdout": -0.0013,
+      "rmse_log_sept_holdout": 0.7496
+    },
+    "B. Neighbourhood alone": {
+      "n_predictors": 1,
+      "r2_in_sample_june": 0.1404,
+      "r2_cv_mean": 0.1258,
+      "r2_cv_sd": 0.0166,
+      "r2_sept_holdout": 0.1439,
+      "rmse_log_sept_holdout": 0.6931
+    },
+    "C. Latitude and longitude alone (cubic)": {
+      "n_predictors": 2,
+      "r2_in_sample_june": 0.0997,
+      "r2_cv_mean": 0.0915,
+      "r2_cv_sd": 0.0174,
+      "r2_sept_holdout": 0.0936,
+      "rmse_log_sept_holdout": 0.7131
+    },
+    "D. Room type alone": {
+      "n_predictors": 1,
+      "r2_in_sample_june": 0.3342,
+      "r2_cv_mean": 0.3307,
+      "r2_cv_sd": 0.0293,
+      "r2_sept_holdout": 0.2614,
+      "rmse_log_sept_holdout": 0.6438
+    },
+    "E. Neighbourhood + room type": {
+      "n_predictors": 2,
+      "r2_in_sample_june": 0.3809,
+      "r2_cv_mean": 0.3676,
+      "r2_cv_sd": 0.0342,
+      "r2_sept_holdout": 0.3204,
+      "rmse_log_sept_holdout": 0.6175
+    },
+    "F. Listing features, no location": {
+      "n_predictors": 9,
+      "r2_in_sample_june": 0.7842,
+      "r2_cv_mean": 0.7772,
+      "r2_cv_sd": 0.0317,
+      "r2_sept_holdout": 0.5654,
+      "rmse_log_sept_holdout": 0.4938
+    },
+    "G. Neighbourhood + room type + listing features": {
+      "n_predictors": 10,
+      "r2_in_sample_june": 0.8154,
+      "r2_cv_mean": 0.8066,
+      "r2_cv_sd": 0.031,
+      "r2_sept_holdout": 0.6015,
+      "rmse_log_sept_holdout": 0.4728
+    }
+  },
+  "summary": {
+    "location_alone_neighbourhood_r2": 0.1258,
+    "location_alone_latlon_r2": 0.0915,
+    "room_type_alone_r2": 0.3307,
+    "neighbourhood_plus_room_type_r2": 0.3676,
+    "listing_features_no_location_r2": 0.7772,
+    "full_model_r2": 0.8066,
+    "neighbourhood_adds_to_room_type": 0.0369,
+    "neighbourhood_adds_to_listing_features": 0.0294
+  },
+  "neighbourhood_median_price": [
+    {
+      "neighbourhood": "Bay Village",
+      "median_price_usd": 474.5,
+      "n": 98
+    },
+    {
+      "neighbourhood": "North End",
+      "median_price_usd": 378.2,
+      "n": 99
+    },
+    {
+      "neighbourhood": "Charlestown",
+      "median_price_usd": 356.0,
+      "n": 65
+    },
+    {
+      "neighbourhood": "South Boston Waterfront",
+      "median_price_usd": 346.5,
+      "n": 67
+    },
+    {
+      "neighbourhood": "South Boston",
+      "median_price_usd": 346.2,
+      "n": 146
+    },
+    {
+      "neighbourhood": "Downtown",
+      "median_price_usd": 338.0,
+      "n": 287
+    },
+    {
+      "neighbourhood": "Back Bay",
+      "median_price_usd": 325.0,
+      "n": 269
+    },
+    {
+      "neighbourhood": "Fenway",
+      "median_price_usd": 322.8,
+      "n": 194
+    },
+    {
+      "neighbourhood": "South End",
+      "median_price_usd": 318.0,
+      "n": 241
+    },
+    {
+      "neighbourhood": "East Boston",
+      "median_price_usd": 274.01,
+      "n": 194
+    },
+    {
+      "neighbourhood": "Chinatown",
+      "median_price_usd": 263.26,
+      "n": 37
+    },
+    {
+      "neighbourhood": "Allston",
+      "median_price_usd": 256.0,
+      "n": 141
+    },
+    {
+      "neighbourhood": "Jamaica Plain",
+      "median_price_usd": 241.67,
+      "n": 152
+    },
+    {
+      "neighbourhood": "West Roxbury",
+      "median_price_usd": 230.25,
+      "n": 83
+    },
+    {
+      "neighbourhood": "Hyde Park",
+      "median_price_usd": 225.76,
+      "n": 74
+    },
+    {
+      "neighbourhood": "Roxbury",
+      "median_price_usd": 216.0,
+      "n": 274
+    },
+    {
+      "neighbourhood": "Mission Hill",
+      "median_price_usd": 210.92,
+      "n": 69
+    },
+    {
+      "neighbourhood": "Mattapan",
+      "median_price_usd": 203.0,
+      "n": 68
+    },
+    {
+      "neighbourhood": "Brighton",
+      "median_price_usd": 202.06,
+      "n": 254
+    },
+    {
+      "neighbourhood": "Roslindale",
+      "median_price_usd": 196.39,
+      "n": 94
+    },
+    {
+      "neighbourhood": "Beacon Hill",
+      "median_price_usd": 173.28,
+      "n": 198
+    },
+    {
+      "neighbourhood": "Dorchester",
+      "median_price_usd": 165.0,
+      "n": 533
+    }
+  ]
+}

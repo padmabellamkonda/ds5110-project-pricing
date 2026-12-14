@@ -25,7 +25,21 @@ This data can show how much variation in daily price is explained by neighborhoo
 
 ## What it finds
 
-To be filled in at the final milestone.
+Linear regression on log nightly price, 3,693 priced June listings, scored by 5-fold cross-validation (full table in [docs/model_results.md](docs/model_results.md)):
+
+| Predictors | Share of variation in log price explained (R²) |
+|---|---|
+| Neighbourhood alone | 0.13 |
+| Latitude and longitude alone (cubic) | 0.09 |
+| Room type alone | 0.33 |
+| Neighbourhood + room type | 0.37 |
+| Listing features, no location | 0.78 |
+| Neighbourhood + room type + listing features | 0.81 |
+
+- **Location alone explains about an eighth of the variation in price** (0.13 for the neighbourhood label). Measured as latitude and longitude it is 0.09, so "location alone" has no single value.
+- **What a listing is explains much more than where it is.** Room type alone gets 0.33, and size and other listing features without any location get 0.78. Once those are in, neighbourhood adds only 3 percentage points (0.78 to 0.81).
+- **Part of neighbourhood's own 0.13 overlaps with room type and size**, because entire homes cluster in some neighbourhoods. We cannot separate those effects, and none of this is causal.
+- **The fit does not carry over cleanly to September.** The full model scores 0.81 in June folds but 0.60 on the September snapshot. September prices are less spread out (SD of log price 0.75 against 0.90), and a few listings have very large errors; we did not find a single feature behind the drop. Treat the R² values as describing these two snapshots.
 
 ## How to run
 
@@ -37,10 +51,11 @@ cd ds5110-project-pricing
 make env    # create .venv and install the pinned requirements.txt
 make data   # download the frozen snapshots into data/raw/ and verify them against MANIFEST.sha256
 make audit  # data profile (docs/data_audit.md), then the validation rules (docs/validation_report.md)
-make test   # unit tests for the validation rules
+make test   # unit tests: audit, validation rules, baseline pipeline and nested models
+make model  # nested linear models: docs/model_results.md, metrics/models.json
 ```
 
-`make data` is safe to re-run: it only downloads files that are missing, stops at the first failed download, and ends by checking every file's SHA-256. `make all` runs the data download, the audit, the SQLite load, the tests, the baseline model, the EDA figures and the site figure. 
+`make data` is safe to re-run: it only downloads files that are missing, stops at the first failed download, and ends by checking every file's SHA-256. `make all` runs the data download, the audit, the SQLite load, the tests, the baseline model, the nested models, the EDA figures and the site figures. 
 
 `make audit` stops with exit code 1 if an **error** rule in `src/validate.py` is violated, and prints the rule, snapshot, number of bad rows and example ids. **Warn** rules are known problems in the scraped data (for example a placeholder `maximum_nights` of 2,147,483,647); they are counted in `docs/validation_report.md` and do not stop the build. `python3 src/validate.py --strict` makes them fail too.
 
@@ -80,8 +95,9 @@ Roles by phase (from the project rotation):
 
 ## Week of Dec 10 to 17
 
-
-
+| Student | Role | Contributions Summary | Links |
+|---|---|---|---|
+| Sandeep | Model Lead | Built `src/model.py`: seven nested linear models on log price (intercept, neighbourhood alone, latitude/longitude alone, room type alone, neighbourhood + room type, listing features without location, and all of them), scored by 5-fold cross-validation and on the September snapshot. Added `make model`, `tests/test_model.py` (7 tests), `docs/model_results.md` and `metrics/models.json`, and filled in "What it finds" and the site page. | PR link to be added |
 
 ## Data
 
