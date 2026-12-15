@@ -75,6 +75,129 @@
     "neighbourhood_adds_to_room_type": 0.0369,
     "neighbourhood_adds_to_listing_features": 0.0294
   },
+  "diagnostics": {
+    "top_errors": [
+      {
+        "id": 1403976415694244973,
+        "room_type": "Entire home/apt",
+        "accommodates": 4.0,
+        "bedrooms": 1.0,
+        "minimum_nights": 29.0,
+        "price": 3689.38,
+        "predicted_price": 191.79,
+        "residual_log": 2.96
+      },
+      {
+        "id": 1654593861392112317,
+        "room_type": "Entire home/apt",
+        "accommodates": 4.0,
+        "bedrooms": 1.0,
+        "minimum_nights": 29.0,
+        "price": 3689.38,
+        "predicted_price": 195.15,
+        "residual_log": 2.94
+      },
+      {
+        "id": 1447418648814552213,
+        "room_type": "Private room",
+        "accommodates": 2.0,
+        "bedrooms": null,
+        "minimum_nights": 29.0,
+        "price": 1215.09,
+        "predicted_price": 88.77,
+        "residual_log": 2.62
+      },
+      {
+        "id": 564514494379318685,
+        "room_type": "Entire home/apt",
+        "accommodates": 3.0,
+        "bedrooms": null,
+        "minimum_nights": 120.0,
+        "price": 362.05,
+        "predicted_price": 33.56,
+        "residual_log": 2.38
+      },
+      {
+        "id": 35405830,
+        "room_type": "Private room",
+        "accommodates": 2.0,
+        "bedrooms": null,
+        "minimum_nights": 91.0,
+        "price": 280.89,
+        "predicted_price": 27.54,
+        "residual_log": 2.32
+      },
+      {
+        "id": 1639381708138260332,
+        "room_type": "Private room",
+        "accommodates": 3.0,
+        "bedrooms": 1.0,
+        "minimum_nights": 29.0,
+        "price": 849.18,
+        "predicted_price": 93.58,
+        "residual_log": 2.21
+      },
+      {
+        "id": 1639377619379726186,
+        "room_type": "Private room",
+        "accommodates": 3.0,
+        "bedrooms": 1.0,
+        "minimum_nights": 29.0,
+        "price": 756.78,
+        "predicted_price": 93.99,
+        "residual_log": 2.09
+      },
+      {
+        "id": 1639337213239294046,
+        "room_type": "Private room",
+        "accommodates": 1.0,
+        "bedrooms": 1.0,
+        "minimum_nights": 29.0,
+        "price": 570.96,
+        "predicted_price": 78.68,
+        "residual_log": 1.98
+      },
+      {
+        "id": 35407404,
+        "room_type": "Private room",
+        "accommodates": 2.0,
+        "bedrooms": 10.0,
+        "minimum_nights": 91.0,
+        "price": 280.99,
+        "predicted_price": 43.52,
+        "residual_log": 1.87
+      },
+      {
+        "id": 1501790795984182069,
+        "room_type": "Entire home/apt",
+        "accommodates": 6.0,
+        "bedrooms": 2.0,
+        "minimum_nights": 29.0,
+        "price": 1408.75,
+        "predicted_price": 259.8,
+        "residual_log": 1.69
+      }
+    ],
+    "top10_long_stay": 10,
+    "top10_underpredicted": 10,
+    "share_sq_error_top_1pct": 0.176,
+    "share_sq_error_top_5pct": 0.388,
+    "long_stay": {
+      "min_nights": 29,
+      "n": 1254,
+      "share_of_listings": 0.34,
+      "share_of_sq_error": 0.45,
+      "mean_residual_log": 0.012,
+      "mean_residual_log_other": -0.007,
+      "rmse_log": 0.453,
+      "rmse_log_other": 0.359,
+      "median_price": 142.87,
+      "median_price_other": 337.0,
+      "median_predicted": 160.48,
+      "median_predicted_other": 357.26,
+      "in_top_50_errors": 37
+    }
+  },
   "neighbourhood_median_price": [
     {
       "neighbourhood": "Bay Village",
