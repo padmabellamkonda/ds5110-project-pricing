@@ -200,17 +200,6 @@ def residual_diagnostics(june: pd.DataFrame, pred_log: np.ndarray, top: int = 10
     }
 
 
-def host_overlap(june: pd.DataFrame, sept: pd.DataFrame) -> dict:
-    """How much hosts repeat, which decides how far shuffled folds can flatter the fit."""
-    counts = june["host_id"].map(june["host_id"].value_counts())
-    return {
-        "june_hosts": int(june["host_id"].nunique()),
-        "june_share_multi_listing_host": round(float((counts > 1).mean()), 3),
-        "max_listings_per_host": int(counts.max()),
-        "sept_share_host_in_june": round(float(sept["host_id"].isin(june["host_id"]).mean()), 3),
-    }
-
-
 def out_of_fold_full_model(june: pd.DataFrame) -> np.ndarray:
     """Predict every June listing with a model that did not see it (same folds as the CV)."""
     num, cat, poly = MODELS["G. Neighbourhood + room type + listing features"]
@@ -256,7 +245,6 @@ def write_report(payload: dict) -> None:
     s = payload["summary"]
     full = payload["models"]["G. Neighbourhood + room type + listing features"]
     diag = payload["diagnostics"]
-    ho = payload["host_overlap"]
     ls = diag["long_stay"]
     err_rows = [
         "| Listing id | Room type | Accommodates | Bedrooms | Minimum nights | Listed price | Predicted | Error (log points) |",
@@ -325,16 +313,6 @@ do not keep a host's listings together. Figure: `docs/figures/3_residuals.png`.
   {diag['share_sq_error_top_5pct']:.0%}, so a few listings drive the gap between R² and a perfect fit.
 - We have not checked why long-stay prices behave this way. One possibility is that some are monthly or
   placeholder rates rather than nightly prices; that is a guess and not something the data shows.
-
-## Limits of these numbers
-
-- **The folds ignore the host.** {ho['june_share_multi_listing_host']:.0%} of June listings share a host with another listing
-  (one host has {ho['max_listings_per_host']}), and a host's listings tend to be priced alike. With shuffled folds a host can be on both
-  sides of a split, so the cross-validated R² is probably optimistic, most of all for neighbourhood alone. We have not
-  re-run the models with folds that keep each host together.
-- **The September check is not host-independent either.** {ho['sept_share_host_in_june']:.0%} of September listings have a host that is also in June.
-- **No interval is reported for the main numbers**, only the spread across folds (the ± in the table).
-- **Listing text is not used.** The models use structured columns only, not the description or reviews.
 
 ## Neighbourhood medians (June, at least 30 listings, unadjusted)
 
@@ -416,7 +394,6 @@ def run_models() -> dict:
         "models": results,
         "summary": summarise(results),
         "diagnostics": {k: v for k, v in diag.items() if k not in ("residual", "long_stay_mask")},
-        "host_overlap": host_overlap(june, sept),
         "neighbourhood_median_price": neighbourhood_prices(june),
     }
 

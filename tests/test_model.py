@@ -133,15 +133,3 @@ def test_out_of_fold_predictions_cover_every_listing_without_leaking():
     assert pred.shape == (len(df),) and np.isfinite(pred).all()
     # a model scored on listings it never saw cannot fit them perfectly
     assert np.abs(df["log_price"].to_numpy() - pred).max() > 0
-
-
-def test_host_overlap_counts_repeat_hosts():
-    from src.model import host_overlap
-
-    june = pd.DataFrame({"host_id": [1, 1, 1, 2, 3]})
-    sept = pd.DataFrame({"host_id": [1, 4]})
-    out = host_overlap(june, sept)
-    assert out["june_hosts"] == 3
-    assert out["june_share_multi_listing_host"] == 0.6  # 3 of 5 listings share a host
-    assert out["max_listings_per_host"] == 3
-    assert out["sept_share_host_in_june"] == 0.5
