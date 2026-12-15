@@ -10,12 +10,10 @@ def make_listings(n=400, seed=0):
     room = rng.choice(["Entire home/apt", "Private room"], size=n)
     acc = rng.integers(1, 7, size=n)
     titles = rng.choice(
-        ["Luxury Back Bay suite", "Cozy studio near T",
-            "Renovated apartment with parking", "Quiet private room"],
+        ["Luxury Back Bay suite", "Cozy studio near T", "Renovated apartment with parking", "Quiet private room"],
         size=n,
     )
-    effect = {"Back Bay": 0.6, "Dorchester": -
-              0.4, "Fenway": 0.2, "Roxbury": -0.2}
+    effect = {"Back Bay": 0.6, "Dorchester": -0.4, "Fenway": 0.2, "Roxbury": -0.2}
     log_price = (
         4.5
         + np.array([effect[x] for x in nb])
@@ -52,15 +50,13 @@ def test_models_are_listed_in_the_report_order():
 def test_intercept_only_model_has_no_in_sample_r2():
     df = make_listings()
     res = evaluate_models(df, df)
-    assert res["A. Intercept only"]["r2_in_sample_june"] == pytest.approx(
-        0.0, abs=1e-9)
+    assert res["A. Intercept only"]["r2_in_sample_june"] == pytest.approx(0.0, abs=1e-9)
 
 
 def test_nested_models_never_lose_fit_in_sample():
     """Adding predictors to a linear model cannot lower in-sample R^2."""
     df = make_listings()
-    r = {k.split(".")[0]: v["r2_in_sample_june"]
-         for k, v in evaluate_models(df, df).items()}
+    r = {k.split(".")[0]: v["r2_in_sample_june"] for k, v in evaluate_models(df, df).items()}
     assert r["A"] <= r["B"] + 1e-9
     assert r["B"] <= r["E"] + 1e-9
     assert r["D"] <= r["E"] + 1e-9
@@ -108,8 +104,7 @@ def test_text_model_handles_missing_and_text_titles():
     from src.model import NEIGHBOURHOOD, OTHER_CAT, OTHER_NUM, ROOM, SIZE, TEXT, build_model
 
     df = make_listings(n=80)
-    df["name"] = ["Luxury waterfront apartment"] * \
-        40 + [None] * 20 + ["Cozy studio"] * 20
+    df["name"] = ["Luxury waterfront apartment"] * 40 + [None] * 20 + ["Cozy studio"] * 20
     num = SIZE + OTHER_NUM
     cat = NEIGHBOURHOOD + ROOM + OTHER_CAT
     model = build_model(num, cat, False, TEXT)
@@ -122,8 +117,7 @@ def test_text_check_counts_keywords_and_prices():
     from src.model import text_check
 
     df = make_listings(n=4)
-    df["name"] = ["Luxury Waterfront Loft",
-                  "Studio near T", None, "Corporate monthly suite"]
+    df["name"] = ["Luxury Waterfront Loft", "Studio near T", None, "Corporate monthly suite"]
     df["price"] = [500.0, 120.0, 150.0, 220.0]
     res = text_check(df, keywords=("luxury", "studio", "nonexistent"))
     by_kw = {r["keyword"]: r for r in res["keywords"]}
