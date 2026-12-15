@@ -91,13 +91,13 @@ Roles by phase (from the project rotation):
 |---|---|---|---|
 | Ehsanul | Model / Delivery Lead | Implemented the end-to-end baseline Ridge regression pipeline (`src/`) with in-pipeline imputation, generated initial evaluation metrics (`metrics/baseline.json`), and added pipeline tests (`tests/`). | [PR #8](https://github.com/padmabellamkonda/ds5110-project-pricing/pull/8), [Commit ae27b04](https://github.com/padmabellamkonda/ds5110-project-pricing/commit/ae27b04) |
 | Padma | Delivery / Data Lead | Updated `Makefile` targets and `README.md` documentation; verified data pipeline, GitHub Pages deployment, and prototype walkthrough deliverables; reviewed PR #8. | [Commit fb8e055](https://github.com/padmabellamkonda/ds5110-project-pricing/commit/fb8e055), [PR #8 Review](https://github.com/padmabellamkonda/ds5110-project-pricing/pull/8) |
-| Sandeep |
+| Sandeep | Data / Model Lead | Away from the team for most of this week, with no commits in this window. The validation suite written on Dec 2 (`src/validate.py` and `tests/test_validate.py`, see the previous week) was pushed and merged later, in the PR linked here. | [PR #9](https://github.com/padmabellamkonda/ds5110-project-pricing/pull/9) |
 
 ## Week of Dec 10 to 17
 
 | Student | Role | Contributions Summary | Links |
 |---|---|---|---|
-| Sandeep | Model Lead | Built `src/model.py`: seven nested linear models on log price (intercept, neighbourhood alone, latitude/longitude alone, room type alone, neighbourhood + room type, listing features without location, and all of them), scored by 5-fold cross-validation and on the September snapshot. Added `make model`, `tests/test_model.py` (7 tests), `docs/model_results.md` and `metrics/models.json`, and filled in "What it finds" and the site page. | [PR #9](https://github.com/padmabellamkonda/ds5110-project-pricing/pull/9) |
+| Sandeep | Model Lead | Built `src/model.py`: seven nested linear models on log price (intercept, neighbourhood alone, latitude/longitude alone, room type alone, neighbourhood + room type, listing features without location, and all together), scored by 5-fold cross-validation on June and on the September snapshot, with imputation fit inside each training fold. Added `make model` (also run by `make all` and `make site`), `tests/test_model.py` (7 tests), `docs/model_results.md`, `metrics/models.json` and the R² figure. Filled in "What it finds" in this README and "One finding" on the site page. Pushed the validation suite, rebased it onto current `main` and resolved the `Makefile` and `README.md` conflicts. Checked the merged result with `make all` (49 tests pass; all 46 error rules pass). Opened PR #9, approved by Ehsanul and merged Dec 15. | [PR #9](https://github.com/padmabellamkonda/ds5110-project-pricing/pull/9) |
 
 ## Data
 
