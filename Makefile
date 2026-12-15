@@ -1,4 +1,4 @@
-.PHONY: all data env audit validate eda site sqlite train model test
+.PHONY: all data env audit validate eda site sqlite parquet calendar train model test
 RELEASE_URL = https://github.com/padmabellamkonda/ds5110-project-pricing/releases/download/v0.1-data
 
 SHA_CHECK := $(shell command -v sha256sum >/dev/null 2>&1 && echo "sha256sum -c" || echo "shasum -a 256 -c")
@@ -8,7 +8,7 @@ FILES = 2026-06-15_listings.csv.gz 2026-06-15_calendar.csv.gz 2026-06-15_reviews
 
 PYTHON := $(shell command -v python3 >/dev/null 2>&1 && echo "python3" || echo "python")
 
-all: data audit sqlite test train model eda site
+all: data audit sqlite parquet calendar test train model eda site
 env:
 	$(PYTHON) -m venv .venv
 	.venv/bin/pip install -r requirements.txt
@@ -42,6 +42,13 @@ site: eda model
 	cp reports/model/2_model_r2.png docs/figures/
 sqlite: data
 	$(PYTHON) src/load_sqlite.py
+
+# Calendar files to Parquet (data/derived/), then a DuckDB summary with a window function.
+parquet: data
+	$(PYTHON) src/to_parquet.py
+
+calendar: parquet
+	$(PYTHON) src/calendar_summary.py
 
 train: sqlite
 	$(PYTHON) src/train.py

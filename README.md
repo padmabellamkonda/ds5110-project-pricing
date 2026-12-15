@@ -52,10 +52,12 @@ make env    # create .venv and install the pinned requirements.txt
 make data   # download the frozen snapshots into data/raw/ and verify them against MANIFEST.sha256
 make audit  # data profile (docs/data_audit.md), then the validation rules (docs/validation_report.md)
 make test   # unit tests: audit, validation rules, baseline pipeline and nested models
+make parquet   # calendar files to Parquet in data/derived/
+make calendar  # DuckDB summary of the calendar (window function): docs/calendar_summary.md
 make model  # nested linear models: docs/model_results.md, metrics/models.json
 ```
 
-`make data` is safe to re-run: it only downloads files that are missing, stops at the first failed download, and ends by checking every file's SHA-256. `make all` runs the data download, the audit, the SQLite load, the tests, the baseline model, the nested models, the EDA figures and the site figures. 
+`make data` is safe to re-run: it only downloads files that are missing, stops at the first failed download, and ends by checking every file's SHA-256. `make all` runs the data download, the audit, the SQLite load, the Parquet and DuckDB calendar steps, the tests, the baseline model, the nested models, the EDA figures and the site figures. 
 
 `make audit` stops with exit code 1 if an **error** rule in `src/validate.py` is violated, and prints the rule, snapshot, number of bad rows and example ids. **Warn** rules are known problems in the scraped data (for example a placeholder `maximum_nights` of 2,147,483,647); they are counted in `docs/validation_report.md` and do not stop the build. `python3 src/validate.py --strict` makes them fail too.
 
@@ -98,6 +100,7 @@ Roles by phase (from the project rotation):
 | Student | Role | Contributions Summary | Links |
 |---|---|---|---|
 | Sandeep | Model Lead | Built `src/model.py`: seven nested linear models on log price (intercept, neighbourhood alone, latitude/longitude alone, room type alone, neighbourhood + room type, listing features without location, and all of them), scored by 5-fold cross-validation and on the September snapshot. Added `make model`, `tests/test_model.py` (7 tests), `docs/model_results.md` and `metrics/models.json`, and filled in "What it finds" and the site page. | [PR #9](https://github.com/padmabellamkonda/ds5110-project-pricing/pull/9) |
+| Padma | Data Lead | Added `src/clean.py` (vectorized cleaning and `checked_merge`, which checks the stated cardinality and row counts of every join), a separate `hosts` table in `sql/schema.sql` and the loader, calendar to Parquet (`src/to_parquet.py`) and a DuckDB summary with a window function (`src/calendar_summary.py`), 7 new tests, and the filled-in data card (`data/README.md`). | [PR #__](https://github.com/padmabellamkonda/ds5110-project-pricing/pull/__) |
 
 ## Data
 
@@ -108,6 +111,7 @@ Inside Airbnb, Boston, https://insideairbnb.com/get-the-data/. Licensed CC BY 4.
 - **Claude Code (Anthropic):** used for the delivery work: drafting the repo skeleton, the Makefile targets and the README run instructions, and for checking the team repository's state on GitHub.
 - **Claude Code (Anthropic):** Wk2 - used for the delivery work: helping put together eda.py, the Makefile targets, and the README run instructions. Also used to understand what changes to make to the Makefile.
 - **Claude Code (Anthropic) & Gemini (Google):** Wk3 - used for the modeling and delivery work: drafting the baseline Ridge regression pipeline (`src/`), pipeline tests (`tests/`), and organizing the prototype walkthrough documentation and contribution log in `README.md`.
+- **Claude Code (Anthropic):** Wk4 - used for the data lead work: drafting `src/clean.py`, the `hosts` table, `src/to_parquet.py`, `src/calendar_summary.py`, `tests/test_clean.py` and the data card, and testing `make all` in a fresh clone. I ran each step, checked the outputs against the data, and can explain every line.
 
 ## Attribution
 
