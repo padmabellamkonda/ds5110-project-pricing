@@ -6,7 +6,7 @@ Linear regression on log nightly price. Rows: 3,693 priced June listings
 (2026-06-15) and 3,486 priced September listings (2026-09-19) inside the Boston
 bounding box. R² is **out-of-sample** unless marked "in sample": the CV column is the mean ± standard
 deviation over 5 shuffled folds of the June listings, and the last column fits on all of June and
-scores September. Imputation is fit inside each training fold.
+scores September. Imputation and TF-IDF vocabulary are fit inside each training fold.
 
 | Model | Predictors | R² in sample (June) | R² 5-fold CV (June) | R² June→Sept |
 |---|---|---|---|---|
@@ -17,6 +17,7 @@ scores September. Imputation is fit inside each training fold.
 | E. Neighbourhood + room type | 2 | 0.381 | 0.368 ± 0.034 | 0.320 |
 | F. Listing features, no location | 9 | 0.784 | 0.777 ± 0.032 | 0.565 |
 | G. Neighbourhood + room type + listing features | 10 | 0.815 | 0.807 ± 0.031 | 0.602 |
+| H. Full model + listing title text | 11 | 0.837 | 0.820 ± 0.025 | 0.615 |
 
 ## What the numbers say
 
@@ -29,12 +30,29 @@ scores September. Imputation is fit inside each training fold.
   them lifts the model to 81%, a gain of 3 percentage points.
   Part of what neighbourhood explains on its own overlaps with room type and size, which is the confounding
   described in the README.
+- **Listing title text (`name`, top 100 TF-IDF terms) changes 5-fold CV R² by +1.3 percentage points**
+  (0.807 to 0.820).
 - **The models do worse on September than on June folds** (full model R² 0.81 in June folds, 0.60
   on September; log-scale RMSE 0.47). September prices are less spread out
   (SD of log price 0.75 against 0.90 in June), which lowers R²
   for the same error, and a few listings with very large errors also pull it down. We did not find one
   feature that accounts for it. Treat R² as describing these snapshots, not a stable property of Boston.
 - These are associations among listings in the snapshots. They are not causal effects and not what guests paid.
+
+## Listing title text check (June, unadjusted)
+
+Average listing title length is 6.9 words (missing: 0.0%; overall June median price: $279).
+
+| Keyword in title | Listings | Share | Median listed price |
+|---|---|---|---|
+| `luxury` | 186 | 5.0% | $358 |
+| `renovated` | 90 | 2.4% | $228 |
+| `waterfront` | 22 | 0.6% | $496 |
+| `parking` | 267 | 7.2% | $351 |
+| `monthly` | 12 | 0.3% | $442 |
+| `corporate` | 5 | 0.1% | $273 |
+| `furnished` | 37 | 1.0% | $170 |
+| `studio` | 400 | 10.8% | $253 |
 
 ## Neighbourhood medians (June, at least 30 listings, unadjusted)
 
