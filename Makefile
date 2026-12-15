@@ -1,4 +1,4 @@
-.PHONY: all data env audit eda site sqlite train test
+.PHONY: all data env audit validate eda site sqlite train model test
 RELEASE_URL = https://github.com/padmabellamkonda/ds5110-project-pricing/releases/download/v0.1-data
 
 SHA_CHECK := $(shell command -v sha256sum >/dev/null 2>&1 && echo "sha256sum -c" || echo "shasum -a 256 -c")
@@ -8,7 +8,7 @@ FILES = 2026-06-15_listings.csv.gz 2026-06-15_calendar.csv.gz 2026-06-15_reviews
 
 PYTHON := $(shell command -v python3 >/dev/null 2>&1 && echo "python3" || echo "python")
 
-all: data audit sqlite test train eda site
+all: data audit sqlite test train model eda site
 env:
 	$(PYTHON) -m venv .venv
 	.venv/bin/pip install -r requirements.txt
@@ -24,20 +24,31 @@ data:
 	done
 	$(SHA_CHECK) MANIFEST.sha256
 #ADDED - Wk 2
+# Profile the data, then check the validation rules. The build stops if a rule is violated.
 audit: data
 	$(PYTHON) src/audit.py
+	$(PYTHON) src/validate.py
+
+# Only the validation rules (also writes docs/validation_report.md).
+validate: data
+	$(PYTHON) src/validate.py
 
 eda: data
 	$(PYTHON) src/eda.py
 
-site: eda
+site: eda model
 	mkdir -p docs/figures
 	cp reports/eda/1_price_distribution.png docs/figures/
+	cp reports/model/2_model_r2.png docs/figures/
 sqlite: data
 	$(PYTHON) src/load_sqlite.py
 
 train: sqlite
 	$(PYTHON) src/train.py
+
+# Nested linear models for the project question; writes metrics/models.json and docs/model_results.md.
+model: sqlite
+	$(PYTHON) src/model.py
 
 test: sqlite
 	$(PYTHON) -m pytest tests

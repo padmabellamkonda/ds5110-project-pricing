@@ -5,7 +5,11 @@ Team: Ehsanul, Padma, Sandeep.
 
 ## One finding
 
-*Final milestone*
+Where a listing is matters less than what it is. Neighbourhood on its own explains about 13% of the variation in nightly price, and latitude and longitude alone explain about 9%. Room type alone explains 33%, and size and other listing features (with no location at all) explain 78%. Once those are in the model, neighbourhood adds only about 3 percentage points more.
+
+![How much of the variation in price each set of predictors explains](figures/2_model_r2.png)
+
+These percentages are out-of-sample R² on June 2026 listings. They describe association, not what causes prices, and the same model explains less (about 60%) when tested on the September snapshot.
 
 ## One limit
 
