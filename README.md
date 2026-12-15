@@ -98,6 +98,7 @@ Roles by phase (from the project rotation):
 | Student | Role | Contributions Summary | Links |
 |---|---|---|---|
 | Sandeep | Model Lead | Built `src/model.py`: seven nested linear models on log price (intercept, neighbourhood alone, latitude/longitude alone, room type alone, neighbourhood + room type, listing features without location, and all of them), scored by 5-fold cross-validation and on the September snapshot. Added `make model`, `tests/test_model.py` (7 tests), `docs/model_results.md` and `metrics/models.json`, and filled in "What it finds" and the site page. | [PR #9](https://github.com/padmabellamkonda/ds5110-project-pricing/pull/9) |
+| Padma | Data Lead | Added src/clean.py (vectorized cleaning and checked_merge, which checks the stated cardinality and row counts of every join), a separate hosts table in sql/schema.sql and the loader, calendar to Parquet (src/to_parquet.py) and a DuckDB summary with a window function (src/calendar_summary.py), 7 new tests, and the filled-in data card (data/README.md). | [PR #10|(https://github.com/padmabellamkonda/ds5110-project-pricing/pull/10)
 
 ## Data
 
