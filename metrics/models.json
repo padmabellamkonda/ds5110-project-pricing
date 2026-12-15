@@ -3,77 +3,319 @@
   "n_sept": 3486,
   "folds": 5,
   "seed": 42,
+  "n_bootstrap": 1000,
+  "cv_repeats": 10,
   "log_price_sd": {
     "june": 0.9,
     "sept": 0.749
+  },
+  "host_overlap": {
+    "june_hosts": 1195,
+    "june_share_multi_listing_host": 0.795,
+    "max_listings_per_host": 96,
+    "sept_share_host_in_june": 0.958
   },
   "models": {
     "A. Intercept only": {
       "n_predictors": 0,
       "r2_in_sample_june": 0.0,
-      "r2_cv_mean": -0.0023,
-      "r2_cv_sd": 0.0031,
+      "r2_host_cv": -0.0069,
+      "r2_host_cv_across_repeats": [
+        -0.0106,
+        -0.0018
+      ],
+      "r2_host_cv_fold_sd": 0.0247,
+      "r2_shuffled_cv": -0.0005,
       "r2_sept_holdout": -0.0013,
       "rmse_log_sept_holdout": 0.7496
     },
     "B. Neighbourhood alone": {
       "n_predictors": 1,
       "r2_in_sample_june": 0.1404,
-      "r2_cv_mean": 0.1258,
-      "r2_cv_sd": 0.0166,
+      "r2_host_cv": 0.0548,
+      "r2_host_cv_across_repeats": [
+        0.0351,
+        0.0651
+      ],
+      "r2_host_cv_fold_sd": 0.0728,
+      "r2_shuffled_cv": 0.1271,
       "r2_sept_holdout": 0.1439,
       "rmse_log_sept_holdout": 0.6931
     },
     "C. Latitude and longitude alone (cubic)": {
       "n_predictors": 2,
       "r2_in_sample_june": 0.0997,
-      "r2_cv_mean": 0.0915,
-      "r2_cv_sd": 0.0174,
+      "r2_host_cv": 0.0618,
+      "r2_host_cv_across_repeats": [
+        0.046,
+        0.0708
+      ],
+      "r2_host_cv_fold_sd": 0.0738,
+      "r2_shuffled_cv": 0.0937,
       "r2_sept_holdout": 0.0936,
       "rmse_log_sept_holdout": 0.7131
     },
     "D. Room type alone": {
       "n_predictors": 1,
       "r2_in_sample_june": 0.3342,
-      "r2_cv_mean": 0.3307,
-      "r2_cv_sd": 0.0293,
+      "r2_host_cv": 0.3169,
+      "r2_host_cv_across_repeats": [
+        0.2993,
+        0.3261
+      ],
+      "r2_host_cv_fold_sd": 0.0669,
+      "r2_shuffled_cv": 0.333,
       "r2_sept_holdout": 0.2614,
       "rmse_log_sept_holdout": 0.6438
     },
     "E. Neighbourhood + room type": {
       "n_predictors": 2,
       "r2_in_sample_june": 0.3809,
-      "r2_cv_mean": 0.3676,
-      "r2_cv_sd": 0.0342,
+      "r2_host_cv": 0.3269,
+      "r2_host_cv_across_repeats": [
+        0.3168,
+        0.335
+      ],
+      "r2_host_cv_fold_sd": 0.0737,
+      "r2_shuffled_cv": 0.3704,
       "r2_sept_holdout": 0.3204,
       "rmse_log_sept_holdout": 0.6175
     },
     "F. Listing features, no location": {
       "n_predictors": 9,
       "r2_in_sample_june": 0.7842,
-      "r2_cv_mean": 0.7772,
-      "r2_cv_sd": 0.0317,
+      "r2_host_cv": 0.7618,
+      "r2_host_cv_across_repeats": [
+        0.7569,
+        0.7668
+      ],
+      "r2_host_cv_fold_sd": 0.0495,
+      "r2_shuffled_cv": 0.7788,
       "r2_sept_holdout": 0.5654,
       "rmse_log_sept_holdout": 0.4938
     },
     "G. Neighbourhood + room type + listing features": {
       "n_predictors": 10,
       "r2_in_sample_june": 0.8154,
-      "r2_cv_mean": 0.8066,
-      "r2_cv_sd": 0.031,
+      "r2_host_cv": 0.7882,
+      "r2_host_cv_across_repeats": [
+        0.7831,
+        0.7924
+      ],
+      "r2_host_cv_fold_sd": 0.048,
+      "r2_shuffled_cv": 0.8083,
       "r2_sept_holdout": 0.6015,
       "rmse_log_sept_holdout": 0.4728
+    },
+    "H. Model G + description text": {
+      "n_predictors": 11,
+      "r2_in_sample_june": 0.8381,
+      "r2_host_cv": 0.8041,
+      "r2_host_cv_across_repeats": [
+        0.8002,
+        0.8071
+      ],
+      "r2_host_cv_fold_sd": 0.0449,
+      "r2_shuffled_cv": 0.8277,
+      "r2_sept_holdout": 0.6116,
+      "rmse_log_sept_holdout": 0.4668
+    }
+  },
+  "bootstrap": {
+    "r2": {
+      "A": [
+        -0.0227,
+        -0.0048
+      ],
+      "B": [
+        -0.0044,
+        0.1035
+      ],
+      "C": [
+        0.0036,
+        0.1078
+      ],
+      "D": [
+        0.2464,
+        0.3696
+      ],
+      "E": [
+        0.248,
+        0.3833
+      ],
+      "F": [
+        0.7136,
+        0.8015
+      ],
+      "G": [
+        0.7433,
+        0.8238
+      ],
+      "H": [
+        0.7615,
+        0.8376
+      ]
+    },
+    "difference": {
+      "E-D": {
+        "point": 0.01,
+        "interval": [
+          -0.0105,
+          0.0299
+        ]
+      },
+      "G-F": {
+        "point": 0.0264,
+        "interval": [
+          0.014,
+          0.0415
+        ]
+      },
+      "H-G": {
+        "point": 0.016,
+        "interval": [
+          0.0087,
+          0.0244
+        ]
+      }
     }
   },
   "summary": {
-    "location_alone_neighbourhood_r2": 0.1258,
-    "location_alone_latlon_r2": 0.0915,
-    "room_type_alone_r2": 0.3307,
-    "neighbourhood_plus_room_type_r2": 0.3676,
-    "listing_features_no_location_r2": 0.7772,
-    "full_model_r2": 0.8066,
-    "neighbourhood_adds_to_room_type": 0.0369,
-    "neighbourhood_adds_to_listing_features": 0.0294
+    "location_alone_neighbourhood_r2": 0.0548,
+    "location_alone_neighbourhood_r2_shuffled": 0.1271,
+    "location_alone_latlon_r2": 0.0618,
+    "room_type_alone_r2": 0.3169,
+    "neighbourhood_plus_room_type_r2": 0.3269,
+    "listing_features_no_location_r2": 0.7618,
+    "full_model_r2": 0.7882,
+    "full_model_r2_shuffled": 0.8083,
+    "text_model_r2": 0.8041,
+    "neighbourhood_adds_to_room_type": 0.01,
+    "neighbourhood_adds_to_listing_features": 0.0264,
+    "text_adds_to_full": 0.016
+  },
+  "diagnostics": {
+    "top_errors": [
+      {
+        "id": 1403976415694244973,
+        "room_type": "Entire home/apt",
+        "accommodates": 4.0,
+        "bedrooms": 1.0,
+        "minimum_nights": 29.0,
+        "price": 3689.38,
+        "predicted_price": 194.51,
+        "residual_log": 2.94
+      },
+      {
+        "id": 1654593861392112317,
+        "room_type": "Entire home/apt",
+        "accommodates": 4.0,
+        "bedrooms": 1.0,
+        "minimum_nights": 29.0,
+        "price": 3689.38,
+        "predicted_price": 197.62,
+        "residual_log": 2.93
+      },
+      {
+        "id": 1447418648814552213,
+        "room_type": "Private room",
+        "accommodates": 2.0,
+        "bedrooms": null,
+        "minimum_nights": 29.0,
+        "price": 1215.09,
+        "predicted_price": 85.78,
+        "residual_log": 2.65
+      },
+      {
+        "id": 564514494379318685,
+        "room_type": "Entire home/apt",
+        "accommodates": 3.0,
+        "bedrooms": null,
+        "minimum_nights": 120.0,
+        "price": 362.05,
+        "predicted_price": 34.81,
+        "residual_log": 2.34
+      },
+      {
+        "id": 35405830,
+        "room_type": "Private room",
+        "accommodates": 2.0,
+        "bedrooms": null,
+        "minimum_nights": 91.0,
+        "price": 280.89,
+        "predicted_price": 27.23,
+        "residual_log": 2.33
+      },
+      {
+        "id": 1639381708138260332,
+        "room_type": "Private room",
+        "accommodates": 3.0,
+        "bedrooms": 1.0,
+        "minimum_nights": 29.0,
+        "price": 849.18,
+        "predicted_price": 90.47,
+        "residual_log": 2.24
+      },
+      {
+        "id": 1639377619379726186,
+        "room_type": "Private room",
+        "accommodates": 3.0,
+        "bedrooms": 1.0,
+        "minimum_nights": 29.0,
+        "price": 756.78,
+        "predicted_price": 90.47,
+        "residual_log": 2.12
+      },
+      {
+        "id": 1639337213239294046,
+        "room_type": "Private room",
+        "accommodates": 1.0,
+        "bedrooms": 1.0,
+        "minimum_nights": 29.0,
+        "price": 570.96,
+        "predicted_price": 77.28,
+        "residual_log": 2.0
+      },
+      {
+        "id": 35407404,
+        "room_type": "Private room",
+        "accommodates": 2.0,
+        "bedrooms": 10.0,
+        "minimum_nights": 91.0,
+        "price": 280.99,
+        "predicted_price": 41.2,
+        "residual_log": 1.92
+      },
+      {
+        "id": 1501790795984182069,
+        "room_type": "Entire home/apt",
+        "accommodates": 6.0,
+        "bedrooms": 2.0,
+        "minimum_nights": 29.0,
+        "price": 1408.75,
+        "predicted_price": 255.49,
+        "residual_log": 1.71
+      }
+    ],
+    "top10_long_stay": 10,
+    "top10_underpredicted": 10,
+    "share_sq_error_top_1pct": 0.164,
+    "share_sq_error_top_5pct": 0.373,
+    "long_stay": {
+      "min_nights": 29,
+      "n": 1254,
+      "share_of_listings": 0.34,
+      "share_of_sq_error": 0.44,
+      "mean_residual_log": -0.003,
+      "mean_residual_log_other": -0.011,
+      "rmse_log": 0.468,
+      "rmse_log_other": 0.378,
+      "median_price": 142.87,
+      "median_price_other": 337.0,
+      "median_predicted": 159.0,
+      "median_predicted_other": 359.29,
+      "in_top_50_errors": 36
+    }
   },
   "neighbourhood_median_price": [
     {

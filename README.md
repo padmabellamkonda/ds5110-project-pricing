@@ -25,21 +25,25 @@ This data can show how much variation in daily price is explained by neighborhoo
 
 ## What it finds
 
-Linear regression on log nightly price, 3,693 priced June listings, scored by 5-fold cross-validation (full table in [docs/model_results.md](docs/model_results.md)):
+Linear regression on log nightly price, 3,693 priced June listings. Every listing is predicted by a model that never saw its host (5-fold cross-validation split by `host_id`, repeated 10 times), because 80% of listings share a host with another listing. The interval is a 95% bootstrap that resamples hosts. Full table, residual diagnostics and the shuffled-fold comparison are in [docs/model_results.md](docs/model_results.md).
 
-| Predictors | Share of variation in log price explained (R²) |
+| Predictors | R² (95% interval) |
 |---|---|
-| Neighbourhood alone | 0.13 |
-| Latitude and longitude alone (cubic) | 0.09 |
-| Room type alone | 0.33 |
-| Neighbourhood + room type | 0.37 |
-| Listing features, no location | 0.78 |
-| Neighbourhood + room type + listing features | 0.81 |
+| Neighbourhood alone | 0.05 (0.00 to 0.10) |
+| Latitude and longitude alone (cubic) | 0.06 (0.00 to 0.11) |
+| Room type alone | 0.32 (0.25 to 0.37) |
+| Neighbourhood + room type | 0.33 (0.25 to 0.38) |
+| Listing features, no location | 0.76 (0.71 to 0.80) |
+| Neighbourhood + room type + listing features | 0.79 (0.74 to 0.82) |
+| The same, plus the listing description text | 0.80 (0.76 to 0.84) |
 
-- **Location alone explains about an eighth of the variation in price** (0.13 for the neighbourhood label). Measured as latitude and longitude it is 0.09, so "location alone" has no single value.
-- **What a listing is explains much more than where it is.** Room type alone gets 0.33, and size and other listing features without any location get 0.78. Once those are in, neighbourhood adds only 3 percentage points (0.78 to 0.81).
-- **Part of neighbourhood's own 0.13 overlaps with room type and size**, because entire homes cluster in some neighbourhoods. We cannot separate those effects, and none of this is causal.
-- **The fit does not carry over cleanly to September.** The full model scores 0.81 in June folds but 0.60 on the September snapshot. September prices are less spread out (SD of log price 0.75 against 0.90), and a few listings have very large errors; we did not find a single feature behind the drop. Treat the R² values as describing these two snapshots.
+- **Location alone explains very little of the variation in price:** about 5% for the neighbourhood label and 6% for latitude and longitude, and the neighbourhood interval reaches 0. Measured as a label or as coordinates it is small, so "location alone" has no single value.
+- **What a listing is explains much more than where it is.** Room type alone gets 0.32, and size and other listing features without any location get 0.76. Once those are in, neighbourhood adds only 2.6 percentage points (interval 1.4 to 4.2).
+- **Neighbourhood's own share overlaps with room type and size**, because entire homes cluster in some neighbourhoods. We cannot separate those effects, and none of this is causal.
+- **The listing description helps a little:** +1.6 percentage points when added to the full model.
+- **Splitting by host matters.** With shuffled folds, neighbourhood alone would have looked like 0.13, because a host's listings in the same neighbourhood are priced alike and end up on both sides of the split.
+- **Where it fails:** the largest errors are long-stay listings (minimum stay of 29 nights or more) priced far above the prediction; all of the 10 largest errors are of this kind. See "Where the full model fails" in [docs/model_results.md](docs/model_results.md).
+- **The fit does not carry over cleanly to September.** The full model scores 0.79 on June and 0.60 on the September snapshot. September prices are less spread out, and 96% of September listings have a host that is also in June, so that check is not host-independent either. Treat the R² values as describing these two snapshots.
 
 ## How to run
 
@@ -52,7 +56,7 @@ make env    # create .venv and install the pinned requirements.txt
 make data   # download the frozen snapshots into data/raw/ and verify them against MANIFEST.sha256
 make audit  # data profile (docs/data_audit.md), then the validation rules (docs/validation_report.md)
 make test   # unit tests: audit, validation rules, baseline pipeline and nested models
-make model  # nested linear models: docs/model_results.md, metrics/models.json
+make model  # nested linear models and diagnostics: docs/model_results.md, metrics/models.json
 ```
 
 `make data` is safe to re-run: it only downloads files that are missing, stops at the first failed download, and ends by checking every file's SHA-256. `make all` runs the data download, the audit, the SQLite load, the tests, the baseline model, the nested models, the EDA figures and the site figures. 
@@ -97,7 +101,7 @@ Roles by phase (from the project rotation):
 
 | Student | Role | Contributions Summary | Links |
 |---|---|---|---|
-| Sandeep | Model Lead | Built `src/model.py`: seven nested linear models on log price (intercept, neighbourhood alone, latitude/longitude alone, room type alone, neighbourhood + room type, listing features without location, and all together), scored by 5-fold cross-validation on June and on the September snapshot, with imputation fit inside each training fold. Added `make model` (also run by `make all` and `make site`), `tests/test_model.py` (7 tests), `docs/model_results.md`, `metrics/models.json` and the R² figure. Filled in "What it finds" in this README and "One finding" on the site page. Pushed the validation suite, rebased it onto current `main` and resolved the `Makefile` and `README.md` conflicts. Checked the merged result with `make all` (49 tests pass; all 46 error rules pass). Opened PR #9, approved by Ehsanul and merged Dec 15. | [PR #9](https://github.com/padmabellamkonda/ds5110-project-pricing/pull/9) |
+| Sandeep | Model Lead | Built `src/model.py`: seven nested linear models on log price (intercept, neighbourhood alone, latitude/longitude alone, room type alone, neighbourhood + room type, listing features without location, and all together), scored by 5-fold cross-validation on June and on the September snapshot, with imputation fit inside each training fold. Added `make model` (also run by `make all` and `make site`), `tests/test_model.py` (15 tests), `docs/model_results.md`, `metrics/models.json` and the R² figure. Filled in "What it finds" in this README and "One finding" on the site page. Pushed the validation suite, rebased it onto current `main` and resolved the `Makefile` and `README.md` conflicts. Checked the merged result with `make all` (49 tests pass; all 46 error rules pass). Followed up on the review comments on PR #9: the cross-validation is now split by `host_id` (repeated with different fold assignments), the main numbers have host-resampled 95% intervals, `docs/model_results.md` lists the largest errors with a residual plot and the long-stay failure mode, and a description-text model was added. Opened PR #9, approved by Ehsanul and merged Dec 15. | [PR #9](https://github.com/padmabellamkonda/ds5110-project-pricing/pull/9) |
 | Padma | Data Lead | Added src/clean.py (vectorized cleaning and checked_merge, which checks the stated cardinality and row counts of every join), a separate hosts table in sql/schema.sql and the loader, calendar to Parquet (src/to_parquet.py) and a DuckDB summary with a window function (src/calendar_summary.py), 7 new tests, and the filled-in data card (data/README.md). | [PR #10|(https://github.com/padmabellamkonda/ds5110-project-pricing/pull/10)
 
 ## Data
