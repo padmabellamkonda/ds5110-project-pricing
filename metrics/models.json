@@ -198,6 +198,12 @@
       "in_top_50_errors": 37
     }
   },
+  "host_overlap": {
+    "june_hosts": 1195,
+    "june_share_multi_listing_host": 0.795,
+    "max_listings_per_host": 96,
+    "sept_share_host_in_june": 0.958
+  },
   "neighbourhood_median_price": [
     {
       "neighbourhood": "Bay Village",

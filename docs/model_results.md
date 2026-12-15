@@ -69,6 +69,16 @@ do not keep a host's listings together. Figure: `docs/figures/3_residuals.png`.
 - We have not checked why long-stay prices behave this way. One possibility is that some are monthly or
   placeholder rates rather than nightly prices; that is a guess and not something the data shows.
 
+## Limits of these numbers
+
+- **The folds ignore the host.** 80% of June listings share a host with another listing
+  (one host has 96), and a host's listings tend to be priced alike. With shuffled folds a host can be on both
+  sides of a split, so the cross-validated R² is probably optimistic, most of all for neighbourhood alone. We have not
+  re-run the models with folds that keep each host together.
+- **The September check is not host-independent either.** 96% of September listings have a host that is also in June.
+- **No interval is reported for the main numbers**, only the spread across folds (the ± in the table).
+- **Listing text is not used.** The models use structured columns only, not the description or reviews.
+
 ## Neighbourhood medians (June, at least 30 listings, unadjusted)
 
 | Neighbourhood | Listings | Median listed price |
