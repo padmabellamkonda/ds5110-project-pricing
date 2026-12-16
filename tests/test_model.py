@@ -9,9 +9,18 @@ def make_listings(n=400, seed=0):
     nb = rng.choice(["Back Bay", "Dorchester", "Fenway", "Roxbury"], size=n)
     room = rng.choice(["Entire home/apt", "Private room"], size=n)
     acc = rng.integers(1, 7, size=n)
-    effect = {"Back Bay": 0.6, "Dorchester": -0.4, "Fenway": 0.2, "Roxbury": -0.2}
+    titles = rng.choice(
+        ["Luxury Back Bay suite", "Cozy studio near T",
+            "Renovated apartment with parking", "Quiet private room"],
+        size=n,
+    )
+    effect = {"Back Bay": 0.6, "Dorchester": -
+              0.4, "Fenway": 0.2, "Roxbury": -0.2}
     log_price = (
-        4.5 + np.array([effect[x] for x in nb]) + 0.5 * (room == "Entire home/apt") + 0.1 * acc
+        4.5
+        + np.array([effect[x] for x in nb])
+        + 0.5 * (room == "Entire home/apt")
+        + 0.1 * acc
         + rng.normal(0, 0.05, size=n)
     )
     df = pd.DataFrame(
@@ -19,6 +28,7 @@ def make_listings(n=400, seed=0):
             "neighbourhood_cleansed": nb,
             "room_type": room,
             "property_type": "Entire rental unit",
+            "name": titles,
             "accommodates": acc,
             "bedrooms": np.where(rng.random(n) < 0.2, np.nan, acc // 2 + 1.0),
             "bathrooms_parsed": 1.0,
@@ -36,24 +46,27 @@ def make_listings(n=400, seed=0):
 
 def test_models_are_listed_in_the_report_order():
     letters = [name.split(".")[0] for name in MODELS]
-    assert letters == list("ABCDEFG")
+    assert letters == list("ABCDEFGH")
 
 
 def test_intercept_only_model_has_no_in_sample_r2():
     df = make_listings()
     res = evaluate_models(df, df)
-    assert res["A. Intercept only"]["r2_in_sample_june"] == pytest.approx(0.0, abs=1e-9)
+    assert res["A. Intercept only"]["r2_in_sample_june"] == pytest.approx(
+        0.0, abs=1e-9)
 
 
 def test_nested_models_never_lose_fit_in_sample():
     """Adding predictors to a linear model cannot lower in-sample R^2."""
     df = make_listings()
-    r = {k.split(".")[0]: v["r2_in_sample_june"] for k, v in evaluate_models(df, df).items()}
+    r = {k.split(".")[0]: v["r2_in_sample_june"]
+         for k, v in evaluate_models(df, df).items()}
     assert r["A"] <= r["B"] + 1e-9
     assert r["B"] <= r["E"] + 1e-9
     assert r["D"] <= r["E"] + 1e-9
     assert r["E"] <= r["G"] + 1e-9
     assert r["F"] <= r["G"] + 1e-9
+    assert r["G"] <= r["H"] + 1e-9
 
 
 def test_neighbourhood_model_finds_a_pure_location_effect():
@@ -76,7 +89,7 @@ def test_unseen_neighbourhood_in_test_data_does_not_crash():
 
 def test_missing_values_are_imputed_inside_the_pipeline():
     df = make_listings()
-    num, cat, _ = MODELS["G. Neighbourhood + room type + listing features"]
+    num, cat, _, _ = MODELS["G. Neighbourhood + room type + listing features"]
     model = build_model(num, cat)
     model.fit(df[num + cat][:300], df["log_price"][:300])
     preds = model.predict(df[num + cat][300:])

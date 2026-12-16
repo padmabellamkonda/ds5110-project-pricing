@@ -63,6 +63,14 @@
       "r2_cv_sd": 0.031,
       "r2_sept_holdout": 0.6015,
       "rmse_log_sept_holdout": 0.4728
+    },
+    "H. Full model + listing title text": {
+      "n_predictors": 11,
+      "r2_in_sample_june": 0.8372,
+      "r2_cv_mean": 0.82,
+      "r2_cv_sd": 0.0254,
+      "r2_sept_holdout": 0.6152,
+      "rmse_log_sept_holdout": 0.4646
     }
   },
   "summary": {
@@ -72,8 +80,66 @@
     "neighbourhood_plus_room_type_r2": 0.3676,
     "listing_features_no_location_r2": 0.7772,
     "full_model_r2": 0.8066,
+    "full_plus_text_r2": 0.82,
     "neighbourhood_adds_to_room_type": 0.0369,
-    "neighbourhood_adds_to_listing_features": 0.0294
+    "neighbourhood_adds_to_listing_features": 0.0294,
+    "text_adds_to_full_model": 0.0134
+  },
+  "text_check": {
+    "field": "name",
+    "missing_share": 0.0,
+    "mean_words": 6.9,
+    "overall_median_price_usd": 278.85,
+    "keywords": [
+      {
+        "keyword": "luxury",
+        "n": 186,
+        "share": 0.0504,
+        "median_price_usd": 357.76
+      },
+      {
+        "keyword": "renovated",
+        "n": 90,
+        "share": 0.0244,
+        "median_price_usd": 227.65
+      },
+      {
+        "keyword": "waterfront",
+        "n": 22,
+        "share": 0.006,
+        "median_price_usd": 495.84
+      },
+      {
+        "keyword": "parking",
+        "n": 267,
+        "share": 0.0723,
+        "median_price_usd": 350.65
+      },
+      {
+        "keyword": "monthly",
+        "n": 12,
+        "share": 0.0032,
+        "median_price_usd": 442.5
+      },
+      {
+        "keyword": "corporate",
+        "n": 5,
+        "share": 0.0014,
+        "median_price_usd": 272.82
+      },
+      {
+        "keyword": "furnished",
+        "n": 37,
+        "share": 0.01,
+        "median_price_usd": 169.87
+      },
+      {
+        "keyword": "studio",
+        "n": 400,
+        "share": 0.1083,
+        "median_price_usd": 252.8
+      }
+    ]
   },
   "diagnostics": {
     "top_errors": [

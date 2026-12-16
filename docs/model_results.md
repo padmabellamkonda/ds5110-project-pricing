@@ -6,7 +6,7 @@ Linear regression on log nightly price. Rows: 3,693 priced June listings
 (2026-06-15) and 3,486 priced September listings (2026-09-19) inside the Boston
 bounding box. R² is **out-of-sample** unless marked "in sample": the CV column is the mean ± standard
 deviation over 5 shuffled folds of the June listings, and the last column fits on all of June and
-scores September. Imputation is fit inside each training fold.
+scores September. Imputation and TF-IDF vocabulary are fit inside each training fold.
 
 | Model | Predictors | R² in sample (June) | R² 5-fold CV (June) | R² June→Sept |
 |---|---|---|---|---|
@@ -17,6 +17,7 @@ scores September. Imputation is fit inside each training fold.
 | E. Neighbourhood + room type | 2 | 0.381 | 0.368 ± 0.034 | 0.320 |
 | F. Listing features, no location | 9 | 0.784 | 0.777 ± 0.032 | 0.565 |
 | G. Neighbourhood + room type + listing features | 10 | 0.815 | 0.807 ± 0.031 | 0.602 |
+| H. Full model + listing title text | 11 | 0.837 | 0.820 ± 0.025 | 0.615 |
 
 ## What the numbers say
 
@@ -29,6 +30,8 @@ scores September. Imputation is fit inside each training fold.
   them lifts the model to 81%, a gain of 3 percentage points.
   Part of what neighbourhood explains on its own overlaps with room type and size, which is the confounding
   described in the README.
+- **Listing title text (`name`, top 100 TF-IDF terms) changes 5-fold CV R² by +1.3 percentage points**
+  (0.807 to 0.820).
 - **The models do worse on September than on June folds** (full model R² 0.81 in June folds, 0.60
   on September; log-scale RMSE 0.47). September prices are less spread out
   (SD of log price 0.75 against 0.90 in June), which lowers R²

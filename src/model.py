@@ -9,18 +9,20 @@ reports/model/3_residuals.png.
 """
 
 import json
+import re
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 from sklearn.compose import ColumnTransformer
 from sklearn.dummy import DummyRegressor
+from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.impute import SimpleImputer
 from sklearn.linear_model import LinearRegression
 from sklearn.metrics import r2_score, root_mean_squared_error
 from sklearn.model_selection import KFold, cross_val_predict, cross_val_score
 from sklearn.pipeline import Pipeline
-from sklearn.preprocessing import OneHotEncoder, PolynomialFeatures, StandardScaler
+from sklearn.preprocessing import FunctionTransformer, OneHotEncoder, PolynomialFeatures, StandardScaler
 
 try:
     from src.train import load_clean_listings
@@ -41,29 +43,51 @@ NEIGHBOURHOOD = ["neighbourhood_cleansed"]
 ROOM = ["room_type"]
 GEO = ["latitude", "longitude"]
 SIZE = ["accommodates", "bedrooms", "bathrooms_parsed"]
-OTHER_NUM = ["minimum_nights", "availability_365", "number_of_reviews", "review_scores_rating"]
+OTHER_NUM = ["minimum_nights", "availability_365",
+             "number_of_reviews", "review_scores_rating"]
 OTHER_CAT = ["property_type"]
+TEXT = ["name"]
 
-# name -> (numeric columns, categorical columns, use polynomial lat/lon)
+TEXT_KEYWORDS = ("luxury", "renovated", "waterfront", "parking",
+                 "monthly", "corporate", "furnished", "studio")
+
+# name -> (numeric columns, categorical columns, use polynomial lat/lon, text columns)
 # Order matters: it is the order of the report.
 MODELS = {
-    "A. Intercept only": ([], [], False),
-    "B. Neighbourhood alone": ([], NEIGHBOURHOOD, False),
-    "C. Latitude and longitude alone (cubic)": (GEO, [], True),
-    "D. Room type alone": ([], ROOM, False),
-    "E. Neighbourhood + room type": ([], NEIGHBOURHOOD + ROOM, False),
-    "F. Listing features, no location": (SIZE + OTHER_NUM, ROOM + OTHER_CAT, False),
+    "A. Intercept only": ([], [], False, []),
+    "B. Neighbourhood alone": ([], NEIGHBOURHOOD, False, []),
+    "C. Latitude and longitude alone (cubic)": (GEO, [], True, []),
+    "D. Room type alone": ([], ROOM, False, []),
+    "E. Neighbourhood + room type": ([], NEIGHBOURHOOD + ROOM, False, []),
+    "F. Listing features, no location": (SIZE + OTHER_NUM, ROOM + OTHER_CAT, False, []),
     "G. Neighbourhood + room type + listing features": (
         SIZE + OTHER_NUM,
         NEIGHBOURHOOD + ROOM + OTHER_CAT,
         False,
+        [],
+    ),
+    "H. Full model + listing title text": (
+        SIZE + OTHER_NUM,
+        NEIGHBOURHOOD + ROOM + OTHER_CAT,
+        False,
+        TEXT,
     ),
 }
 
 
-def build_model(num_cols: list, cat_cols: list, geo_poly: bool = False) -> Pipeline:
-    """Linear regression with imputation fit inside the pipeline (no leakage)."""
-    if not num_cols and not cat_cols:
+def _fill_text_series(x):
+    return pd.Series(np.asarray(x).ravel()).fillna("").astype(str).to_numpy()
+
+
+def build_model(
+    num_cols: list,
+    cat_cols: list,
+    geo_poly: bool = False,
+    text_cols: list | None = None,
+) -> Pipeline:
+    """Linear regression with imputation and TF-IDF fit inside the pipeline (no leakage)."""
+    text_cols = text_cols or []
+    if not num_cols and not cat_cols and not text_cols:
         return Pipeline([("model", DummyRegressor(strategy="mean"))])
 
     transformers = []
@@ -88,7 +112,8 @@ def build_model(num_cols: list, cat_cols: list, geo_poly: bool = False) -> Pipel
                 "num",
                 Pipeline(
                     [
-                        ("imputer", SimpleImputer(strategy="median", add_indicator=True)),
+                        ("imputer", SimpleImputer(
+                            strategy="median", add_indicator=True)),
                         ("scaler", StandardScaler()),
                     ]
                 ),
@@ -104,11 +129,27 @@ def build_model(num_cols: list, cat_cols: list, geo_poly: bool = False) -> Pipel
                         ("imputer", SimpleImputer(strategy="most_frequent")),
                         (
                             "encoder",
-                            OneHotEncoder(handle_unknown="infrequent_if_exist", min_frequency=5),
+                            OneHotEncoder(
+                                handle_unknown="infrequent_if_exist", min_frequency=5),
                         ),
                     ]
                 ),
                 cat_cols,
+            )
+        )
+    if text_cols:
+        transformers.append(
+            (
+                "text",
+                Pipeline(
+                    [
+                        ("fillna", FunctionTransformer(
+                            _fill_text_series, validate=False)),
+                        ("tfidf", TfidfVectorizer(
+                            max_features=100, stop_words="english", min_df=3)),
+                    ]
+                ),
+                text_cols,
             )
         )
     return Pipeline(
@@ -126,12 +167,12 @@ def evaluate_models(june: pd.DataFrame, sept: pd.DataFrame) -> dict:
     cv = KFold(n_splits=N_FOLDS, shuffle=True, random_state=SEED)
 
     out = {}
-    for name, (num, cat, poly) in MODELS.items():
-        cols = num + cat
+    for name, (num, cat, poly, txt) in MODELS.items():
+        cols = num + cat + txt
         X_june = june[cols] if cols else june[["latitude"]]
         X_sept = sept[cols] if cols else sept[["latitude"]]
 
-        model = build_model(num, cat, poly)
+        model = build_model(num, cat, poly, txt)
         folds = cross_val_score(model, X_june, y_june, cv=cv, scoring="r2")
         model.fit(X_june, y_june)
         out[name] = {
@@ -209,10 +250,13 @@ def out_of_fold_full_model(june: pd.DataFrame) -> np.ndarray:
 
 def neighbourhood_prices(june: pd.DataFrame, min_listings: int = 30) -> list:
     """Median listed price per neighbourhood (descriptive, not adjusted)."""
-    grp = june.groupby("neighbourhood_cleansed")["price"].agg(["median", "count"])
-    grp = grp[grp["count"] >= min_listings].sort_values("median", ascending=False)
+    grp = june.groupby("neighbourhood_cleansed")[
+        "price"].agg(["median", "count"])
+    grp = grp[grp["count"] >= min_listings].sort_values(
+        "median", ascending=False)
     return [
-        {"neighbourhood": n, "median_price_usd": round(float(r["median"]), 2), "n": int(r["count"])}
+        {"neighbourhood": n, "median_price_usd": round(
+            float(r["median"]), 2), "n": int(r["count"])}
         for n, r in grp.iterrows()
     ]
 
@@ -227,8 +271,10 @@ def summarise(results: dict) -> dict:
         "neighbourhood_plus_room_type_r2": cv["E"],
         "listing_features_no_location_r2": cv["F"],
         "full_model_r2": cv["G"],
+        "full_plus_text_r2": cv["H"],
         "neighbourhood_adds_to_room_type": round(cv["E"] - cv["D"], 4),
         "neighbourhood_adds_to_listing_features": round(cv["G"] - cv["F"], 4),
+        "text_adds_to_full_model": round(cv["H"] - cv["G"], 4),
     }
 
 
@@ -258,9 +304,11 @@ def write_report(payload: dict) -> None:
             f"${r['price']:,.0f} | ${r['predicted_price']:,.0f} | {r['residual_log']:+.2f} |"
         )
     nb = payload["neighbourhood_median_price"]
-    nb_rows = ["| Neighbourhood | Listings | Median listed price |", "|---|---|---|"]
+    nb_rows = [
+        "| Neighbourhood | Listings | Median listed price |", "|---|---|---|"]
     for r in nb[:5] + nb[-5:]:
-        nb_rows.append(f"| {r['neighbourhood']} | {r['n']} | ${r['median_price_usd']:.0f} |")
+        nb_rows.append(
+            f"| {r['neighbourhood']} | {r['n']} | ${r['median_price_usd']:.0f} |")
 
     text = f"""# Model results
 
@@ -270,7 +318,7 @@ Linear regression on log nightly price. Rows: {payload['n_june']:,} priced June 
 (2026-06-15) and {payload['n_sept']:,} priced September listings (2026-09-19) inside the Boston
 bounding box. R² is **out-of-sample** unless marked "in sample": the CV column is the mean ± standard
 deviation over {N_FOLDS} shuffled folds of the June listings, and the last column fits on all of June and
-scores September. Imputation is fit inside each training fold.
+scores September. Imputation and TF-IDF vocabulary are fit inside each training fold.
 
 {chr(10).join(rows)}
 
@@ -285,6 +333,8 @@ scores September. Imputation is fit inside each training fold.
   them lifts the model to {s['full_model_r2']:.0%}, a gain of {s['neighbourhood_adds_to_listing_features'] * 100:.0f} percentage points.
   Part of what neighbourhood explains on its own overlaps with room type and size, which is the confounding
   described in the README.
+- **Listing title text (`name`, top 100 TF-IDF terms) changes 5-fold CV R² by {s['text_adds_to_full_model'] * 100:+.1f} percentage points**
+  ({s['full_model_r2']:.3f} to {s['full_plus_text_r2']:.3f}).
 - **The models do worse on September than on June folds** (full model R² {full['r2_cv_mean']:.2f} in June folds, {full['r2_sept_holdout']:.2f}
   on September; log-scale RMSE {full['rmse_log_sept_holdout']:.2f}). September prices are less spread out
   (SD of log price {payload['log_price_sd']['sept']:.2f} against {payload['log_price_sd']['june']:.2f} in June), which lowers R²
@@ -292,6 +342,13 @@ scores September. Imputation is fit inside each training fold.
   feature that accounts for it. Treat R² as describing these snapshots, not a stable property of Boston.
 - These are associations among listings in the snapshots. They are not causal effects and not what guests paid.
 
+<<<<<<< HEAD
+## Listing title text check (June, unadjusted)
+
+Average listing title length is {tc['mean_words']:.1f} words (missing: {tc['missing_share']:.1%}; overall June median price: ${tc['overall_median_price_usd']:,.0f}).
+
+{chr(10).join(kw_rows)}
+=======
 ## Where the full model fails
 
 Out-of-fold errors of model G on June, as log points (actual minus predicted; +1 means the listed price is about
@@ -313,6 +370,7 @@ do not keep a host's listings together. Figure: `docs/figures/3_residuals.png`.
   {diag['share_sq_error_top_5pct']:.0%}, so a few listings drive the gap between R² and a perfect fit.
 - We have not checked why long-stay prices behave this way. One possibility is that some are monthly or
   placeholder rates rather than nightly prices; that is a guess and not something the data shows.
+>>>>>>> origin/main
 
 ## Neighbourhood medians (June, at least 30 listings, unadjusted)
 
@@ -330,19 +388,24 @@ def write_figure(results: dict) -> None:
     names = list(results)
     means = [results[n]["r2_cv_mean"] for n in names]
     sds = [results[n]["r2_cv_sd"] for n in names]
-    labels = [n.split(". ", 1)[0] + ". " + n.split(". ", 1)[1].replace(" + ", "\n+ ") for n in names]
+    labels = [n.split(". ", 1)[0] + ". " + n.split(". ", 1)
+              [1].replace(" + ", "\n+ ") for n in names]
 
     FIG_DIR.mkdir(parents=True, exist_ok=True)
-    fig, ax = plt.subplots(figsize=(9, 4.8))
-    bars = ax.barh(range(len(names)), means, xerr=sds, color="#3b6ea5", capsize=3)
+    fig, ax = plt.subplots(figsize=(9, 5.2))
+    bars = ax.barh(range(len(names)), means, xerr=sds,
+                   color="#3b6ea5", capsize=3)
     ax.set_yticks(range(len(names)), labels, fontsize=8)
     ax.invert_yaxis()
     ax.set_xlim(0, 1)
-    ax.set_xlabel("Cross-validated R² on log nightly price (June 2026 listings)")
+    ax.set_xlabel(
+        "Cross-validated R² on log nightly price (June 2026 listings)")
     for bar, m, sd in zip(bars, means, sds):
         label = f"{max(m, 0):.2f}"
-        ax.text(max(m, 0) + sd + 0.015, bar.get_y() + bar.get_height() / 2, label, va="center", fontsize=8)
-    ax.set_title("How much of the variation in price each set of predictors explains")
+        ax.text(max(m, 0) + sd + 0.015, bar.get_y() +
+                bar.get_height() / 2, label, va="center", fontsize=8)
+    ax.set_title(
+        "How much of the variation in price each set of predictors explains")
     fig.tight_layout()
     fig.savefig(FIG_DIR / "2_model_r2.png", dpi=150)
     plt.close(fig)
@@ -358,7 +421,8 @@ def write_residual_figure(diag: dict, pred_log: np.ndarray) -> None:
     resid, long_stay = diag["residual"], diag["long_stay_mask"]
     pred_usd = np.exp(pred_log)
     fig, ax = plt.subplots(figsize=(8, 4.8))
-    ax.scatter(pred_usd[~long_stay], resid[~long_stay], s=8, alpha=0.4, color="#3b6ea5", label="Shorter minimum stay")
+    ax.scatter(pred_usd[~long_stay], resid[~long_stay], s=8,
+               alpha=0.4, color="#3b6ea5", label="Shorter minimum stay")
     ax.scatter(
         pred_usd[long_stay], resid[long_stay], s=14, alpha=0.8, color="#d9662b",
         label=f"Minimum stay {diag['long_stay']['min_nights']}+ nights",
@@ -393,7 +457,11 @@ def run_models() -> dict:
         },
         "models": results,
         "summary": summarise(results),
+        << << << < HEAD
+        "text_check": text_check(june),
+        == == == =
         "diagnostics": {k: v for k, v in diag.items() if k not in ("residual", "long_stay_mask")},
+        >>>>>> > origin/main
         "neighbourhood_median_price": neighbourhood_prices(june),
     }
 
@@ -401,9 +469,17 @@ def run_models() -> dict:
     METRICS_PATH.write_text(json.dumps(payload, indent=2), encoding="utf-8")
     write_report(payload)
     write_figure(results)
-    write_residual_figure(diag, pred_full)
-    print(json.dumps({"models": results, "summary": payload["summary"]}, indent=2))
-    return payload
+
+
+<< << << < HEAD
+print(json.dumps(
+    {"models": results, "summary": payload["summary"]}, indent=2))
+== == == =
+write_residual_figure(diag, pred_full)
+print(json.dumps(
+    {"models": results, "summary": payload["summary"]}, indent=2))
+>>>>>> > origin/main
+return payload
 
 
 if __name__ == "__main__":
