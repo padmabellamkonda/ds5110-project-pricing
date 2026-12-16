@@ -4,7 +4,8 @@ How much of the variation in log nightly price does location alone explain, and
 what do room type and listing features add?  Every model is an ordinary linear
 regression on log(price), fit on the same rows with the same folds.
 
-Outputs: metrics/models.json, docs/model_results.md, reports/model/2_model_r2.png.
+Outputs: metrics/models.json, docs/model_results.md, reports/model/2_model_r2.png,
+reports/model/3_residuals.png.
 """
 
 import json
@@ -19,7 +20,7 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.impute import SimpleImputer
 from sklearn.linear_model import LinearRegression
 from sklearn.metrics import r2_score, root_mean_squared_error
-from sklearn.model_selection import KFold, cross_val_score
+from sklearn.model_selection import KFold, cross_val_predict, cross_val_score
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import FunctionTransformer, OneHotEncoder, PolynomialFeatures, StandardScaler
 
@@ -36,6 +37,7 @@ JUNE = "2026-06-15"
 SEPT = "2026-09-19"
 SEED = 42
 N_FOLDS = 5
+LONG_STAY_NIGHTS = 29  # a minimum stay at or above this is a month-or-longer rental
 
 NEIGHBOURHOOD = ["neighbourhood_cleansed"]
 ROOM = ["room_type"]
@@ -184,31 +186,66 @@ def evaluate_models(june: pd.DataFrame, sept: pd.DataFrame) -> dict:
     return out
 
 
-def text_check(june: pd.DataFrame, keywords: tuple[str, ...] = TEXT_KEYWORDS) -> dict:
-    """Descriptive check on listing title length and pricing keywords (June snapshot)."""
-    names = june["name"].fillna("").astype(
-        str) if "name" in june.columns else pd.Series([""] * len(june))
-    word_counts = names.str.split().str.len()
-    keyword_rows = []
-    for kw in keywords:
-        mask = names.str.contains(
-            rf"\b{re.escape(kw)}\b", case=False, regex=True)
-        n_match = int(mask.sum())
-        keyword_rows.append(
+def residual_diagnostics(june: pd.DataFrame, pred_log: np.ndarray, top: int = 10) -> dict:
+    """Where the full model is most wrong, from out-of-fold predictions on June."""
+    y = june["log_price"].to_numpy()
+    resid = y - pred_log
+    sq = resid**2
+    order = np.argsort(-np.abs(resid))
+    n = len(y)
+    long_stay = (june["minimum_nights"] >= LONG_STAY_NIGHTS).to_numpy()
+
+    def nan_to_none(v):
+        return None if pd.isna(v) else float(v)
+
+    rows = []
+    for i in order[:top]:
+        r = june.iloc[i]
+        rows.append(
             {
-                "keyword": kw,
-                "n": n_match,
-                "share": round(float(mask.mean()), 4) if len(june) else 0.0,
-                "median_price_usd": round(float(june.loc[mask, "price"].median()), 2) if n_match else None,
+                "id": int(r["id"]),
+                "room_type": r["room_type"],
+                "accommodates": nan_to_none(r["accommodates"]),
+                "bedrooms": nan_to_none(r["bedrooms"]),
+                "minimum_nights": nan_to_none(r["minimum_nights"]),
+                "price": round(float(r["price"]), 2),
+                "predicted_price": round(float(np.exp(pred_log[i])), 2),
+                "residual_log": round(float(resid[i]), 2),
             }
         )
+    top50 = order[:50]
+    has_long = bool(long_stay.any())
     return {
-        "field": "name",
-        "missing_share": round(float(june["name"].isna().mean()), 4) if "name" in june.columns and len(june) else 1.0,
-        "mean_words": round(float(word_counts.mean()), 2) if len(june) else 0.0,
-        "overall_median_price_usd": round(float(june["price"].median()), 2) if len(june) else None,
-        "keywords": keyword_rows,
+        "top_errors": rows,
+        "top10_long_stay": int(long_stay[order[:top]].sum()),
+        "top10_underpredicted": int((resid[order[:top]] > 0).sum()),
+        "share_sq_error_top_1pct": round(float(sq[order[: max(1, n // 100)]].sum() / sq.sum()), 3),
+        "share_sq_error_top_5pct": round(float(sq[order[: max(1, n // 20)]].sum() / sq.sum()), 3),
+        "long_stay": {
+            "min_nights": LONG_STAY_NIGHTS,
+            "n": int(long_stay.sum()),
+            "share_of_listings": round(float(long_stay.mean()), 3),
+            "share_of_sq_error": round(float(sq[long_stay].sum() / sq.sum()), 3),
+            "mean_residual_log": round(float(resid[long_stay].mean()), 3) if has_long else None,
+            "mean_residual_log_other": round(float(resid[~long_stay].mean()), 3),
+            "rmse_log": round(float(np.sqrt(sq[long_stay].mean())), 3) if has_long else None,
+            "rmse_log_other": round(float(np.sqrt(sq[~long_stay].mean())), 3),
+            "median_price": round(float(june["price"][long_stay].median()), 2) if has_long else None,
+            "median_price_other": round(float(june["price"][~long_stay].median()), 2),
+            "median_predicted": round(float(np.median(np.exp(pred_log[long_stay]))), 2) if has_long else None,
+            "median_predicted_other": round(float(np.median(np.exp(pred_log[~long_stay]))), 2),
+            "in_top_50_errors": int(long_stay[top50].sum()),
+        },
+        "residual": resid,
+        "long_stay_mask": long_stay,
     }
+
+
+def out_of_fold_full_model(june: pd.DataFrame) -> np.ndarray:
+    """Predict every June listing with a model that did not see it (same folds as the CV)."""
+    num, cat, poly = MODELS["G. Neighbourhood + room type + listing features"]
+    cv = KFold(n_splits=N_FOLDS, shuffle=True, random_state=SEED)
+    return cross_val_predict(build_model(num, cat, poly), june[num + cat], june["log_price"].to_numpy(), cv=cv)
 
 
 def neighbourhood_prices(june: pd.DataFrame, min_listings: int = 30) -> list:
@@ -253,14 +290,19 @@ def write_report(payload: dict) -> None:
         )
     s = payload["summary"]
     full = payload["models"]["G. Neighbourhood + room type + listing features"]
-    tc = payload["text_check"]
-    kw_rows = [
-        "| Keyword in title | Listings | Share | Median listed price |", "|---|---|---|---|"]
-    for r in tc["keywords"]:
-        med = f"${r['median_price_usd']:,.0f}" if r["median_price_usd"] is not None else "—"
-        kw_rows.append(
-            f"| `{r['keyword']}` | {r['n']} | {r['share']:.1%} | {med} |")
-
+    diag = payload["diagnostics"]
+    ls = diag["long_stay"]
+    err_rows = [
+        "| Listing id | Room type | Accommodates | Bedrooms | Minimum nights | Listed price | Predicted | Error (log points) |",
+        "|---|---|---|---|---|---|---|---|",
+    ]
+    for r in diag["top_errors"]:
+        def show(v):
+            return "" if v is None else f"{v:g}"
+        err_rows.append(
+            f"| {r['id']} | {r['room_type']} | {show(r['accommodates'])} | {show(r['bedrooms'])} | {show(r['minimum_nights'])} | "
+            f"${r['price']:,.0f} | ${r['predicted_price']:,.0f} | {r['residual_log']:+.2f} |"
+        )
     nb = payload["neighbourhood_median_price"]
     nb_rows = [
         "| Neighbourhood | Listings | Median listed price |", "|---|---|---|"]
@@ -300,11 +342,35 @@ scores September. Imputation and TF-IDF vocabulary are fit inside each training 
   feature that accounts for it. Treat R² as describing these snapshots, not a stable property of Boston.
 - These are associations among listings in the snapshots. They are not causal effects and not what guests paid.
 
+<<<<<<< HEAD
 ## Listing title text check (June, unadjusted)
 
 Average listing title length is {tc['mean_words']:.1f} words (missing: {tc['missing_share']:.1%}; overall June median price: ${tc['overall_median_price_usd']:,.0f}).
 
 {chr(10).join(kw_rows)}
+=======
+## Where the full model fails
+
+Out-of-fold errors of model G on June, as log points (actual minus predicted; +1 means the listed price is about
+2.7 times the prediction). The predictions come from the same {N_FOLDS} shuffled folds as the CV column above, which
+do not keep a host's listings together. Figure: `docs/figures/3_residuals.png`.
+
+{chr(10).join(err_rows)}
+
+- **The worst errors are long stays.** {diag['top10_long_stay']} of the 10 largest errors, and {ls['in_top_50_errors']} of the 50
+  largest, are listings with a minimum stay of {ls['min_nights']} nights or more. Long stays are common, though:
+  {ls['share_of_listings']:.0%} of June listings, and they account for {ls['share_of_sq_error']:.0%} of the squared error.
+  Their typical error is larger (RMSE {ls['rmse_log']:.2f} log points, against {ls['rmse_log_other']:.2f} for the rest), but the
+  model is not biased for them on average (mean error {ls['mean_residual_log']:+.2f}, against {ls['mean_residual_log_other']:+.2f}).
+- **The big misses all go the same way.** {diag['top10_underpredicted']} of the 10 largest errors are listings priced
+  **above** the prediction. The model predicts a median of ${ls['median_predicted']:,.0f} for long stays, against
+  ${ls['median_predicted_other']:,.0f} for the rest, while their median listed price is ${ls['median_price']:,.0f} against
+  ${ls['median_price_other']:,.0f}. The misses are the long-stay listings that are not priced low.
+- The worst 1% of listings cause {diag['share_sq_error_top_1pct']:.0%} of the squared error and the worst 5% cause
+  {diag['share_sq_error_top_5pct']:.0%}, so a few listings drive the gap between R² and a perfect fit.
+- We have not checked why long-stay prices behave this way. One possibility is that some are monthly or
+  placeholder rates rather than nightly prices; that is a guess and not something the data shows.
+>>>>>>> origin/main
 
 ## Neighbourhood medians (June, at least 30 listings, unadjusted)
 
@@ -345,12 +411,41 @@ def write_figure(results: dict) -> None:
     plt.close(fig)
 
 
+def write_residual_figure(diag: dict, pred_log: np.ndarray) -> None:
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    FIG_DIR.mkdir(parents=True, exist_ok=True)
+    resid, long_stay = diag["residual"], diag["long_stay_mask"]
+    pred_usd = np.exp(pred_log)
+    fig, ax = plt.subplots(figsize=(8, 4.8))
+    ax.scatter(pred_usd[~long_stay], resid[~long_stay], s=8,
+               alpha=0.4, color="#3b6ea5", label="Shorter minimum stay")
+    ax.scatter(
+        pred_usd[long_stay], resid[long_stay], s=14, alpha=0.8, color="#d9662b",
+        label=f"Minimum stay {diag['long_stay']['min_nights']}+ nights",
+    )
+    ax.axhline(0, color="black", linewidth=0.8)
+    ax.set_xscale("log")
+    ax.set_xlabel("Predicted nightly price (USD, log scale), out of fold")
+    ax.set_ylabel("Actual minus predicted (log points)")
+    ax.set_title("Where the full model is wrong (June 2026, out-of-fold)")
+    ax.legend(fontsize=8)
+    fig.tight_layout()
+    fig.savefig(FIG_DIR / "3_residuals.png", dpi=150)
+    plt.close(fig)
+
+
 def run_models() -> dict:
     df = load_clean_listings()
     june = df[df["snapshot"] == JUNE].reset_index(drop=True)
     sept = df[df["snapshot"] == SEPT].reset_index(drop=True)
 
     results = evaluate_models(june, sept)
+    pred_full = out_of_fold_full_model(june)
+    diag = residual_diagnostics(june, pred_full)
     payload = {
         "n_june": int(len(june)),
         "n_sept": int(len(sept)),
@@ -362,7 +457,11 @@ def run_models() -> dict:
         },
         "models": results,
         "summary": summarise(results),
+        << << << < HEAD
         "text_check": text_check(june),
+        == == == =
+        "diagnostics": {k: v for k, v in diag.items() if k not in ("residual", "long_stay_mask")},
+        >>>>>> > origin/main
         "neighbourhood_median_price": neighbourhood_prices(june),
     }
 
@@ -370,9 +469,17 @@ def run_models() -> dict:
     METRICS_PATH.write_text(json.dumps(payload, indent=2), encoding="utf-8")
     write_report(payload)
     write_figure(results)
-    print(json.dumps(
-        {"models": results, "summary": payload["summary"]}, indent=2))
-    return payload
+
+
+<< << << < HEAD
+print(json.dumps(
+    {"models": results, "summary": payload["summary"]}, indent=2))
+== == == =
+write_residual_figure(diag, pred_full)
+print(json.dumps(
+    {"models": results, "summary": payload["summary"]}, indent=2))
+>>>>>> > origin/main
+return payload
 
 
 if __name__ == "__main__":

@@ -1,7 +1,8 @@
 import sqlite3
 from pathlib import Path
 import pandas as pd
-from audit import RAW_DIR, SNAPSHOTS, parse_bathrooms_text, parse_price
+from audit import RAW_DIR, SNAPSHOTS
+from clean import clean_listings, split_hosts
 
 SCHEMA_PATH = Path("sql/schema.sql")
 DB_PATH = Path("data/processed/airbnb_boston.sqlite")
@@ -16,12 +17,13 @@ def load_all() -> None:
         conn.executescript(SCHEMA_PATH.read_text(encoding="utf-8"))
 
         for snap in SNAPSHOTS:
-            # 1. Listings
-            listings = pd.read_csv(RAW_DIR / f"{snap}_listings.csv.gz", low_memory=False)
-            listings = listings.drop_duplicates(subset=["id"]).copy()
-            listings["snapshot"] = snap
-            listings["price"] = parse_price(listings["price"])
-            listings["bathrooms_parsed"] = parse_bathrooms_text(listings["bathrooms_text"])
+            # 1. Hosts and listings
+            raw = pd.read_csv(RAW_DIR / f"{snap}_listings.csv.gz", low_memory=False)
+            listings = clean_listings(raw, snap)
+
+            # Hosts go in first, because every listing points to its host
+            hosts = split_hosts(listings)
+            hosts.to_sql("hosts", conn, if_exists="append", index=False)
 
             listing_cols = [
                 "snapshot", "id", "name", "host_id", "neighbourhood_cleansed",

@@ -39,20 +39,38 @@ scores September. Imputation and TF-IDF vocabulary are fit inside each training 
   feature that accounts for it. Treat R² as describing these snapshots, not a stable property of Boston.
 - These are associations among listings in the snapshots. They are not causal effects and not what guests paid.
 
-## Listing title text check (June, unadjusted)
+## Where the full model fails
 
-Average listing title length is 6.9 words (missing: 0.0%; overall June median price: $279).
+Out-of-fold errors of model G on June, as log points (actual minus predicted; +1 means the listed price is about
+2.7 times the prediction). The predictions come from the same 5 shuffled folds as the CV column above, which
+do not keep a host's listings together. Figure: `docs/figures/3_residuals.png`.
 
-| Keyword in title | Listings | Share | Median listed price |
-|---|---|---|---|
-| `luxury` | 186 | 5.0% | $358 |
-| `renovated` | 90 | 2.4% | $228 |
-| `waterfront` | 22 | 0.6% | $496 |
-| `parking` | 267 | 7.2% | $351 |
-| `monthly` | 12 | 0.3% | $442 |
-| `corporate` | 5 | 0.1% | $273 |
-| `furnished` | 37 | 1.0% | $170 |
-| `studio` | 400 | 10.8% | $253 |
+| Listing id | Room type | Accommodates | Bedrooms | Minimum nights | Listed price | Predicted | Error (log points) |
+|---|---|---|---|---|---|---|---|
+| 1403976415694244973 | Entire home/apt | 4 | 1 | 29 | $3,689 | $192 | +2.96 |
+| 1654593861392112317 | Entire home/apt | 4 | 1 | 29 | $3,689 | $195 | +2.94 |
+| 1447418648814552213 | Private room | 2 |  | 29 | $1,215 | $89 | +2.62 |
+| 564514494379318685 | Entire home/apt | 3 |  | 120 | $362 | $34 | +2.38 |
+| 35405830 | Private room | 2 |  | 91 | $281 | $28 | +2.32 |
+| 1639381708138260332 | Private room | 3 | 1 | 29 | $849 | $94 | +2.21 |
+| 1639377619379726186 | Private room | 3 | 1 | 29 | $757 | $94 | +2.09 |
+| 1639337213239294046 | Private room | 1 | 1 | 29 | $571 | $79 | +1.98 |
+| 35407404 | Private room | 2 | 10 | 91 | $281 | $44 | +1.87 |
+| 1501790795984182069 | Entire home/apt | 6 | 2 | 29 | $1,409 | $260 | +1.69 |
+
+- **The worst errors are long stays.** 10 of the 10 largest errors, and 37 of the 50
+  largest, are listings with a minimum stay of 29 nights or more. Long stays are common, though:
+  34% of June listings, and they account for 45% of the squared error.
+  Their typical error is larger (RMSE 0.45 log points, against 0.36 for the rest), but the
+  model is not biased for them on average (mean error +0.01, against -0.01).
+- **The big misses all go the same way.** 10 of the 10 largest errors are listings priced
+  **above** the prediction. The model predicts a median of $160 for long stays, against
+  $357 for the rest, while their median listed price is $143 against
+  $337. The misses are the long-stay listings that are not priced low.
+- The worst 1% of listings cause 18% of the squared error and the worst 5% cause
+  39%, so a few listings drive the gap between R² and a perfect fit.
+- We have not checked why long-stay prices behave this way. One possibility is that some are monthly or
+  placeholder rates rather than nightly prices; that is a guess and not something the data shows.
 
 ## Neighbourhood medians (June, at least 30 listings, unadjusted)
 

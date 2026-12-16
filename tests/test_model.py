@@ -10,10 +10,12 @@ def make_listings(n=400, seed=0):
     room = rng.choice(["Entire home/apt", "Private room"], size=n)
     acc = rng.integers(1, 7, size=n)
     titles = rng.choice(
-        ["Luxury Back Bay suite", "Cozy studio near T", "Renovated apartment with parking", "Quiet private room"],
+        ["Luxury Back Bay suite", "Cozy studio near T",
+            "Renovated apartment with parking", "Quiet private room"],
         size=n,
     )
-    effect = {"Back Bay": 0.6, "Dorchester": -0.4, "Fenway": 0.2, "Roxbury": -0.2}
+    effect = {"Back Bay": 0.6, "Dorchester": -
+              0.4, "Fenway": 0.2, "Roxbury": -0.2}
     log_price = (
         4.5
         + np.array([effect[x] for x in nb])
@@ -50,13 +52,15 @@ def test_models_are_listed_in_the_report_order():
 def test_intercept_only_model_has_no_in_sample_r2():
     df = make_listings()
     res = evaluate_models(df, df)
-    assert res["A. Intercept only"]["r2_in_sample_june"] == pytest.approx(0.0, abs=1e-9)
+    assert res["A. Intercept only"]["r2_in_sample_june"] == pytest.approx(
+        0.0, abs=1e-9)
 
 
 def test_nested_models_never_lose_fit_in_sample():
     """Adding predictors to a linear model cannot lower in-sample R^2."""
     df = make_listings()
-    r = {k.split(".")[0]: v["r2_in_sample_june"] for k, v in evaluate_models(df, df).items()}
+    r = {k.split(".")[0]: v["r2_in_sample_june"]
+         for k, v in evaluate_models(df, df).items()}
     assert r["A"] <= r["B"] + 1e-9
     assert r["B"] <= r["E"] + 1e-9
     assert r["D"] <= r["E"] + 1e-9
@@ -100,27 +104,45 @@ def test_summary_reports_the_increments():
     )
 
 
-def test_text_model_handles_missing_and_text_titles():
-    from src.model import NEIGHBOURHOOD, OTHER_CAT, OTHER_NUM, ROOM, SIZE, TEXT, build_model
+def test_residual_diagnostics_finds_the_biggest_miss_and_long_stay_pattern():
+    from src.model import residual_diagnostics
 
-    df = make_listings(n=80)
-    df["name"] = ["Luxury waterfront apartment"] * 40 + [None] * 20 + ["Cozy studio"] * 20
-    num = SIZE + OTHER_NUM
-    cat = NEIGHBOURHOOD + ROOM + OTHER_CAT
-    model = build_model(num, cat, False, TEXT)
-    model.fit(df[num + cat + TEXT], df["log_price"])
-    preds = model.predict(df[num + cat + TEXT])
-    assert preds.shape == (len(df),) and np.isfinite(preds).all()
+    df = make_listings()
+    df["id"] = np.arange(len(df))
+    df["price"] = np.exp(df["log_price"])
+    df["minimum_nights"] = 5
+    df.loc[[7, 8, 9], "minimum_nights"] = 90  # long stays
+    pred = df["log_price"].to_numpy().copy()
+    pred[7] -= 3.0  # the model badly under-predicts listing 7
+    pred[8] -= 2.0
+    diag = residual_diagnostics(df, pred)
+    assert len(diag["top_errors"]) == 10
+    assert diag["top_errors"][0]["id"] == 7 and diag["top_errors"][1]["id"] == 8
+    errs = [abs(r["residual_log"]) for r in diag["top_errors"]]
+    assert errs == sorted(errs, reverse=True)
+    assert diag["top10_long_stay"] >= 2 and diag["top10_underpredicted"] >= 2
+    assert diag["long_stay"]["n"] == 3
+    assert diag["long_stay"]["share_of_sq_error"] > 0.9
 
 
-def test_text_check_counts_keywords_and_prices():
-    from src.model import text_check
+def test_residual_diagnostics_handles_data_with_no_long_stays():
+    from src.model import residual_diagnostics
 
-    df = make_listings(n=4)
-    df["name"] = ["Luxury Waterfront Loft", "Studio near T", None, "Corporate monthly suite"]
-    df["price"] = [500.0, 120.0, 150.0, 220.0]
-    res = text_check(df, keywords=("luxury", "studio", "nonexistent"))
-    by_kw = {r["keyword"]: r for r in res["keywords"]}
-    assert by_kw["luxury"]["n"] == 1 and by_kw["luxury"]["median_price_usd"] == 500.0
-    assert by_kw["studio"]["n"] == 1 and by_kw["studio"]["median_price_usd"] == 120.0
-    assert by_kw["nonexistent"]["n"] == 0 and by_kw["nonexistent"]["median_price_usd"] is None
+    df = make_listings(n=120)
+    df["id"] = np.arange(len(df))
+    df["price"] = np.exp(df["log_price"])
+    df["minimum_nights"] = 2
+    diag = residual_diagnostics(df, df["log_price"].to_numpy() + 0.1)
+    assert diag["long_stay"]["n"] == 0
+    assert diag["long_stay"]["mean_residual_log"] is None
+    assert diag["top10_long_stay"] == 0
+
+
+def test_out_of_fold_predictions_cover_every_listing_without_leaking():
+    from src.model import out_of_fold_full_model
+
+    df = make_listings()
+    pred = out_of_fold_full_model(df)
+    assert pred.shape == (len(df),) and np.isfinite(pred).all()
+    # a model scored on listings it never saw cannot fit them perfectly
+    assert np.abs(df["log_price"].to_numpy() - pred).max() > 0
