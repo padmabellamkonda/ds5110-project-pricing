@@ -79,6 +79,37 @@ def _fill_text_series(x):
     return pd.Series(np.asarray(x).ravel()).fillna("").astype(str).to_numpy()
 
 
+def text_check(june: pd.DataFrame) -> dict:
+    """Unadjusted summary of listing title length and keyword presence in June."""
+    names = june["name"] if "name" in june.columns else pd.Series([""] * len(june), index=june.index)
+    missing_mask = names.isna() | (names.astype(str).str.strip() == "")
+    titles = names.fillna("").astype(str).str.lower()
+    word_counts = titles.apply(lambda s: len(re.findall(r"\b\w+\b", s)))
+
+    keywords = []
+    for kw in TEXT_KEYWORDS:
+        has_kw = titles.str.contains(rf"\b{re.escape(kw)}\b", regex=True)
+        n_kw = int(has_kw.sum())
+        med_with = float(june.loc[has_kw, "price"].median()) if n_kw > 0 else float("nan")
+        med_without = float(june.loc[~has_kw, "price"].median()) if (~has_kw).sum() > 0 else float("nan")
+        keywords.append(
+            {
+                "keyword": kw,
+                "count": n_kw,
+                "share": round(float(has_kw.mean()), 3),
+                "median_price_with": None if np.isnan(med_with) else round(med_with, 2),
+                "median_price_without": None if np.isnan(med_without) else round(med_without, 2),
+            }
+        )
+
+    return {
+        "mean_words": round(float(word_counts.mean()), 2),
+        "missing_share": round(float(missing_mask.mean()), 4),
+        "overall_median_price_usd": round(float(june["price"].median()), 2),
+        "keywords": keywords,
+    }
+
+
 def build_model(
     num_cols: list,
     cat_cols: list,
@@ -243,7 +274,7 @@ def residual_diagnostics(june: pd.DataFrame, pred_log: np.ndarray, top: int = 10
 
 def out_of_fold_full_model(june: pd.DataFrame) -> np.ndarray:
     """Predict every June listing with a model that did not see it (same folds as the CV)."""
-    num, cat, poly = MODELS["G. Neighbourhood + room type + listing features"]
+    num, cat, poly, _ = MODELS["G. Neighbourhood + room type + listing features"]
     cv = KFold(n_splits=N_FOLDS, shuffle=True, random_state=SEED)
     return cross_val_predict(build_model(num, cat, poly), june[num + cat], june["log_price"].to_numpy(), cv=cv)
 
@@ -292,6 +323,18 @@ def write_report(payload: dict) -> None:
     full = payload["models"]["G. Neighbourhood + room type + listing features"]
     diag = payload["diagnostics"]
     ls = diag["long_stay"]
+    tc = payload["text_check"]
+    kw_rows = [
+        "| Keyword | Listings | Share | Median price (with) | Median price (without) |",
+        "|---|---|---|---|---|",
+    ]
+    for kw in tc["keywords"]:
+        with_str = "N/A" if kw["median_price_with"] is None else f"${kw['median_price_with']:,.0f}"
+        without_str = "N/A" if kw["median_price_without"] is None else f"${kw['median_price_without']:,.0f}"
+        kw_rows.append(
+            f"| `{kw['keyword']}` | {kw['count']:,} | {kw['share']:.1%} | {with_str} | {without_str} |"
+        )
+
     err_rows = [
         "| Listing id | Room type | Accommodates | Bedrooms | Minimum nights | Listed price | Predicted | Error (log points) |",
         "|---|---|---|---|---|---|---|---|",
@@ -342,13 +385,12 @@ scores September. Imputation and TF-IDF vocabulary are fit inside each training 
   feature that accounts for it. Treat R² as describing these snapshots, not a stable property of Boston.
 - These are associations among listings in the snapshots. They are not causal effects and not what guests paid.
 
-<<<<<<< HEAD
 ## Listing title text check (June, unadjusted)
 
 Average listing title length is {tc['mean_words']:.1f} words (missing: {tc['missing_share']:.1%}; overall June median price: ${tc['overall_median_price_usd']:,.0f}).
 
 {chr(10).join(kw_rows)}
-=======
+
 ## Where the full model fails
 
 Out-of-fold errors of model G on June, as log points (actual minus predicted; +1 means the listed price is about
@@ -370,7 +412,6 @@ do not keep a host's listings together. Figure: `docs/figures/3_residuals.png`.
   {diag['share_sq_error_top_5pct']:.0%}, so a few listings drive the gap between R² and a perfect fit.
 - We have not checked why long-stay prices behave this way. One possibility is that some are monthly or
   placeholder rates rather than nightly prices; that is a guess and not something the data shows.
->>>>>>> origin/main
 
 ## Neighbourhood medians (June, at least 30 listings, unadjusted)
 
@@ -457,11 +498,8 @@ def run_models() -> dict:
         },
         "models": results,
         "summary": summarise(results),
-        << << << < HEAD
         "text_check": text_check(june),
-        == == == =
         "diagnostics": {k: v for k, v in diag.items() if k not in ("residual", "long_stay_mask")},
-        >>>>>> > origin/main
         "neighbourhood_median_price": neighbourhood_prices(june),
     }
 
@@ -469,17 +507,10 @@ def run_models() -> dict:
     METRICS_PATH.write_text(json.dumps(payload, indent=2), encoding="utf-8")
     write_report(payload)
     write_figure(results)
-
-
-<< << << < HEAD
-print(json.dumps(
-    {"models": results, "summary": payload["summary"]}, indent=2))
-== == == =
-write_residual_figure(diag, pred_full)
-print(json.dumps(
-    {"models": results, "summary": payload["summary"]}, indent=2))
->>>>>> > origin/main
-return payload
+    write_residual_figure(diag, pred_full)
+    print(json.dumps(
+        {"models": results, "summary": payload["summary"]}, indent=2))
+    return payload
 
 
 if __name__ == "__main__":
