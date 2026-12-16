@@ -56,9 +56,10 @@ make test   # unit tests: audit, validation rules, baseline pipeline and nested 
 make parquet   # calendar files to Parquet in data/derived/
 make calendar  # DuckDB summary of the calendar (window function): docs/calendar_summary.md
 make model  # nested linear models: docs/model_results.md, metrics/models.json
+make interval  # bootstrap interval for the main finding: docs/interval.md, metrics/interval.json
 ```
 
-`make data` is safe to re-run: it only downloads files that are missing, stops at the first failed download, and ends by checking every file's SHA-256. `make all` runs the data download, the audit, the SQLite load, the Parquet and DuckDB calendar steps, the tests, the baseline model, the nested models, the EDA figures and the site figures. 
+`make data` is safe to re-run: it only downloads files that are missing, stops at the first failed download, and ends by checking every file's SHA-256. `make all` runs the data download, the audit, the SQLite load, the Parquet and DuckDB calendar steps, the baseline model, the nested models, the bootstrap interval, the tests, the EDA figures and the site figures. 
 
 `make audit` stops with exit code 1 if an **error** rule in `src/validate.py` is violated, and prints the rule, snapshot, number of bad rows and example ids. **Warn** rules are known problems in the scraped data (for example a placeholder `maximum_nights` of 2,147,483,647); they are counted in `docs/validation_report.md` and do not stop the build. `python3 src/validate.py --strict` makes them fail too.
 
