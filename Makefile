@@ -8,7 +8,7 @@ FILES = 2026-06-15_listings.csv.gz 2026-06-15_calendar.csv.gz 2026-06-15_reviews
 
 PYTHON := $(shell command -v python3 >/dev/null 2>&1 && echo "python3" || echo "python")
 
-all: data audit sqlite parquet calendar test train model interval eda site
+all: data audit sqlite parquet calendar train model interval test eda site
 env:
 	$(PYTHON) -m venv .venv
 	.venv/bin/pip install -r requirements.txt
