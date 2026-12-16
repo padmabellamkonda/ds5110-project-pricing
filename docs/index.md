@@ -9,7 +9,7 @@ Where a listing is matters less than what it is. Neighbourhood on its own explai
 
 ![How much of the variation in price each set of predictors explains](figures/2_model_r2.png)
 
-These percentages are out-of-sample R² on June 2026 listings. They describe association, not what causes prices, and the same model explains less (about 60%) when tested on the September snapshot.
+These percentages are out-of-sample R² on June 2026 listings. They describe association, not what causes prices. The model does worst on long-stay listings (minimum stay of 29 nights or more), and it explains less (about 60%) when tested on the September snapshot.
 
 ## One limit
 

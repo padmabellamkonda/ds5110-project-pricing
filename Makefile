@@ -40,6 +40,7 @@ site: eda model
 	mkdir -p docs/figures
 	cp reports/eda/1_price_distribution.png docs/figures/
 	cp reports/model/2_model_r2.png docs/figures/
+	cp reports/model/3_residuals.png docs/figures/
 sqlite: data
 	$(PYTHON) src/load_sqlite.py
 
