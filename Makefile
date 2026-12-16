@@ -1,4 +1,4 @@
-.PHONY: all data env audit validate eda site sqlite parquet calendar train model test
+.PHONY: all data env audit validate eda site sqlite parquet calendar train model interval test
 RELEASE_URL = https://github.com/padmabellamkonda/ds5110-project-pricing/releases/download/v0.1-data
 
 SHA_CHECK := $(shell command -v sha256sum >/dev/null 2>&1 && echo "sha256sum -c" || echo "shasum -a 256 -c")
@@ -8,7 +8,7 @@ FILES = 2026-06-15_listings.csv.gz 2026-06-15_calendar.csv.gz 2026-06-15_reviews
 
 PYTHON := $(shell command -v python3 >/dev/null 2>&1 && echo "python3" || echo "python")
 
-all: data audit sqlite parquet calendar test train model eda site
+all: data audit sqlite parquet calendar test train model interval eda site
 env:
 	$(PYTHON) -m venv .venv
 	.venv/bin/pip install -r requirements.txt
@@ -60,3 +60,7 @@ model: sqlite
 
 test: sqlite
 	$(PYTHON) -m pytest tests
+
+# Bootstrap interval for the main finding; writes metrics/interval.json and docs/interval.md.
+interval: sqlite
+	$(PYTHON) src/interval.py
