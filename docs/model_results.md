@@ -19,16 +19,18 @@ scores September. Imputation and TF-IDF vocabulary are fit inside each training 
 | G. Neighbourhood + room type + listing features | 10 | 0.815 | 0.807 ± 0.031 | 0.602 |
 | H. Full model + listing title text | 11 | 0.837 | 0.820 ± 0.025 | 0.615 |
 
+We report cross-validated R², not adjusted R², because cross-validation scores each model on listings it did not train on, which already guards against overfitting. We did not compute adjusted R².
+
 ## What the numbers say
 
-- **Neighbourhood alone explains 13%** of the variation in log price
+- **Neighborhood alone explains 13%** of the variation in log price
   (cross-validated). Latitude and longitude alone, as a cubic surface, explain
   9%, so "location alone" is not one number: it depends on how location is measured.
-- **Room type alone explains 33%.** Adding neighbourhood to room type gets
+- **Room type alone explains 33%.** Adding neighborhood to room type gets
   37%.
-- **Listing features without any location explain 78%.** Adding neighbourhood on top of
+- **Listing features without any location explain 78%.** Adding neighborhood on top of
   them lifts the model to 81%, a gain of 3 percentage points.
-  Part of what neighbourhood explains on its own overlaps with room type and size, which is the confounding
+  Part of what neighborhood explains on its own overlaps with room type and size, which is the confounding
   described in the README.
 - **Listing title text (`name`, top 100 TF-IDF terms) changes 5-fold CV R² by +1.3 percentage points**
   (0.807 to 0.820).
