@@ -64,3 +64,7 @@ test: sqlite
 # Bootstrap interval for the main finding; writes metrics/interval.json and docs/interval.md.
 interval: sqlite
 	$(PYTHON) src/interval.py
+
+report:
+	mkdir -p reports
+	pandoc reports/final_report.md -o reports/final_report.pdf
