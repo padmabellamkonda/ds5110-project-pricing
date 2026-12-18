@@ -26,7 +26,7 @@ def load_all() -> None:
             hosts.to_sql("hosts", conn, if_exists="append", index=False)
 
             listing_cols = [
-                "snapshot", "id", "name", "host_id", "neighbourhood_cleansed",
+                "snapshot", "id", "name", "description", "host_id", "neighbourhood_cleansed",
                 "latitude", "longitude", "property_type", "room_type", "accommodates",
                 "bedrooms", "bathrooms", "bathrooms_text", "bathrooms_parsed", "price",
                 "minimum_nights", "maximum_nights", "availability_365",

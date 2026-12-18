@@ -66,11 +66,11 @@
     },
     "H. Full model + listing title text": {
       "n_predictors": 11,
-      "r2_in_sample_june": 0.8372,
-      "r2_cv_mean": 0.82,
-      "r2_cv_sd": 0.0254,
-      "r2_sept_holdout": 0.6152,
-      "rmse_log_sept_holdout": 0.4646
+      "r2_in_sample_june": 0.8389,
+      "r2_cv_mean": 0.8194,
+      "r2_cv_sd": 0.0308,
+      "r2_sept_holdout": 0.6172,
+      "rmse_log_sept_holdout": 0.4635
     }
   },
   "summary": {
@@ -80,64 +80,71 @@
     "neighbourhood_plus_room_type_r2": 0.3676,
     "listing_features_no_location_r2": 0.7772,
     "full_model_r2": 0.8066,
-    "full_plus_text_r2": 0.82,
+    "full_plus_text_r2": 0.8194,
     "neighbourhood_adds_to_room_type": 0.0369,
     "neighbourhood_adds_to_listing_features": 0.0294,
-    "text_adds_to_full_model": 0.0134
+    "text_adds_to_full_model": 0.0128
   },
   "text_check": {
-    "field": "name",
-    "missing_share": 0.0,
-    "mean_words": 6.9,
+    "mean_words": 65.58,
+    "missing_share": 0.0135,
     "overall_median_price_usd": 278.85,
     "keywords": [
       {
         "keyword": "luxury",
-        "n": 186,
-        "share": 0.0504,
-        "median_price_usd": 357.76
+        "count": 228,
+        "share": 0.062,
+        "median_price_with": 344.5,
+        "median_price_without": 272.14
       },
       {
         "keyword": "renovated",
-        "n": 90,
-        "share": 0.0244,
-        "median_price_usd": 227.65
+        "count": 394,
+        "share": 0.107,
+        "median_price_with": 289.0,
+        "median_price_without": 278.0
       },
       {
         "keyword": "waterfront",
-        "n": 22,
-        "share": 0.006,
-        "median_price_usd": 495.84
+        "count": 103,
+        "share": 0.028,
+        "median_price_with": 411.0,
+        "median_price_without": 275.92
       },
       {
         "keyword": "parking",
-        "n": 267,
-        "share": 0.0723,
-        "median_price_usd": 350.65
+        "count": 626,
+        "share": 0.17,
+        "median_price_with": 253.5,
+        "median_price_without": 280.89
       },
       {
         "keyword": "monthly",
-        "n": 12,
-        "share": 0.0032,
-        "median_price_usd": 442.5
+        "count": 21,
+        "share": 0.006,
+        "median_price_with": 187.0,
+        "median_price_without": 279.0
       },
       {
         "keyword": "corporate",
-        "n": 5,
-        "share": 0.0014,
-        "median_price_usd": 272.82
+        "count": 14,
+        "share": 0.004,
+        "median_price_with": 597.48,
+        "median_price_without": 278.65
       },
       {
         "keyword": "furnished",
-        "n": 37,
-        "share": 0.01,
-        "median_price_usd": 169.87
+        "count": 367,
+        "share": 0.099,
+        "median_price_with": 265.07,
+        "median_price_without": 282.0
       },
       {
         "keyword": "studio",
-        "n": 400,
-        "share": 0.1083,
-        "median_price_usd": 252.8
+        "count": 379,
+        "share": 0.103,
+        "median_price_with": 275.23,
+        "median_price_without": 279.74
       }
     ]
   },
@@ -190,7 +197,7 @@
         "bedrooms": null,
         "minimum_nights": 91.0,
         "price": 280.89,
-        "predicted_price": 27.54,
+        "predicted_price": 27.55,
         "residual_log": 2.32
       },
       {
