@@ -6,7 +6,7 @@ Linear regression on log nightly price. Rows: 3,693 priced June listings
 (2026-06-15) and 3,486 priced September listings (2026-09-19) inside the Boston
 bounding box. R² is **out-of-sample** unless marked "in sample": the CV column is the mean ± standard
 deviation over 5 shuffled folds of the June listings, and the last column fits on all of June and
-scores September. Imputation and TF-IDF vocabulary are fit inside each training fold.
+scores September. Imputation and TF-IDF vocabulary are fit inside each training fold. The folds are random, not grouped by host, so the June scores may be a bit high.
 
 | Model | Predictors | R² in sample (June) | R² 5-fold CV (June) | R² June→Sept |
 |---|---|---|---|---|
