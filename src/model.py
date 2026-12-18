@@ -46,7 +46,7 @@ SIZE = ["accommodates", "bedrooms", "bathrooms_parsed"]
 OTHER_NUM = ["minimum_nights", "availability_365",
              "number_of_reviews", "review_scores_rating"]
 OTHER_CAT = ["property_type"]
-TEXT = ["name"]
+TEXT = ["description"]
 
 TEXT_KEYWORDS = ("luxury", "renovated", "waterfront", "parking",
                  "monthly", "corporate", "furnished", "studio")
@@ -81,7 +81,7 @@ def _fill_text_series(x):
 
 def text_check(june: pd.DataFrame) -> dict:
     """Unadjusted summary of listing title length and keyword presence in June."""
-    names = june["name"] if "name" in june.columns else pd.Series([""] * len(june), index=june.index)
+    names = june["description"] if "description" in june.columns else pd.Series([""] * len(june), index=june.index)
     missing_mask = names.isna() | (names.astype(str).str.strip() == "")
     titles = names.fillna("").astype(str).str.lower()
     word_counts = titles.apply(lambda s: len(re.findall(r"\b\w+\b", s)))

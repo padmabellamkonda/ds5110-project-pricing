@@ -15,6 +15,7 @@ CREATE TABLE IF NOT EXISTS listings (
     snapshot TEXT NOT NULL,
     id INTEGER NOT NULL,
     name TEXT,
+    description TEXT,
     host_id INTEGER NOT NULL,
     neighbourhood_cleansed TEXT,
     latitude REAL,

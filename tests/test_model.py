@@ -28,7 +28,7 @@ def make_listings(n=400, seed=0):
             "neighbourhood_cleansed": nb,
             "room_type": room,
             "property_type": "Entire rental unit",
-            "name": titles,
+            "description": titles,
             "accommodates": acc,
             "bedrooms": np.where(rng.random(n) < 0.2, np.nan, acc // 2 + 1.0),
             "bathrooms_parsed": 1.0,
