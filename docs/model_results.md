@@ -17,7 +17,7 @@ scores September. Imputation and TF-IDF vocabulary are fit inside each training 
 | E. Neighbourhood + room type | 2 | 0.381 | 0.368 ± 0.034 | 0.320 |
 | F. Listing features, no location | 9 | 0.784 | 0.777 ± 0.032 | 0.565 |
 | G. Neighbourhood + room type + listing features | 10 | 0.815 | 0.807 ± 0.031 | 0.602 |
-| H. Full model + listing title text | 11 | 0.839 | 0.819 ± 0.031 | 0.617 |
+| H. Full model + listing description text | 11 | 0.839 | 0.819 ± 0.031 | 0.617 |
 
 ## What the numbers say
 
@@ -30,7 +30,7 @@ scores September. Imputation and TF-IDF vocabulary are fit inside each training 
   them lifts the model to 81%, a gain of 3 percentage points.
   Part of what neighbourhood explains on its own overlaps with room type and size, which is the confounding
   described in the README.
-- **Listing title text (`name`, top 100 TF-IDF terms) changes 5-fold CV R² by +1.3 percentage points**
+- **Listing description text (`name`, top 100 TF-IDF terms) changes 5-fold CV R² by +1.3 percentage points**
   (0.807 to 0.819).
 - **The models do worse on September than on June folds** (full model R² 0.81 in June folds, 0.60
   on September; log-scale RMSE 0.47). September prices are less spread out
@@ -39,9 +39,9 @@ scores September. Imputation and TF-IDF vocabulary are fit inside each training 
   feature that accounts for it. Treat R² as describing these snapshots, not a stable property of Boston.
 - These are associations among listings in the snapshots. They are not causal effects and not what guests paid.
 
-## Listing title text check (June, unadjusted)
+## Listing description text check (June, unadjusted)
 
-Average listing title length is 65.6 words (missing: 1.4%; overall June median price: $279).
+Average listing description length is 65.6 words (missing: 1.4%; overall June median price: $279).
 
 | Keyword | Listings | Share | Median price (with) | Median price (without) |
 |---|---|---|---|---|

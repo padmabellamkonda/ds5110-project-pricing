@@ -64,7 +64,7 @@
       "r2_sept_holdout": 0.6015,
       "rmse_log_sept_holdout": 0.4728
     },
-    "H. Full model + listing title text": {
+    "H. Full model + listing description text": {
       "n_predictors": 11,
       "r2_in_sample_june": 0.8389,
       "r2_cv_mean": 0.8194,

@@ -66,7 +66,7 @@ MODELS = {
         False,
         [],
     ),
-    "H. Full model + listing title text": (
+    "H. Full model + listing description text": (
         SIZE + OTHER_NUM,
         NEIGHBOURHOOD + ROOM + OTHER_CAT,
         False,
@@ -80,7 +80,7 @@ def _fill_text_series(x):
 
 
 def text_check(june: pd.DataFrame) -> dict:
-    """Unadjusted summary of listing title length and keyword presence in June."""
+    """Unadjusted summary of listing description length and keyword presence in June."""
     names = june["description"] if "description" in june.columns else pd.Series([""] * len(june), index=june.index)
     missing_mask = names.isna() | (names.astype(str).str.strip() == "")
     titles = names.fillna("").astype(str).str.lower()
@@ -376,7 +376,7 @@ scores September. Imputation and TF-IDF vocabulary are fit inside each training 
   them lifts the model to {s['full_model_r2']:.0%}, a gain of {s['neighbourhood_adds_to_listing_features'] * 100:.0f} percentage points.
   Part of what neighbourhood explains on its own overlaps with room type and size, which is the confounding
   described in the README.
-- **Listing title text (`name`, top 100 TF-IDF terms) changes 5-fold CV R² by {s['text_adds_to_full_model'] * 100:+.1f} percentage points**
+- **Listing description text (`name`, top 100 TF-IDF terms) changes 5-fold CV R² by {s['text_adds_to_full_model'] * 100:+.1f} percentage points**
   ({s['full_model_r2']:.3f} to {s['full_plus_text_r2']:.3f}).
 - **The models do worse on September than on June folds** (full model R² {full['r2_cv_mean']:.2f} in June folds, {full['r2_sept_holdout']:.2f}
   on September; log-scale RMSE {full['rmse_log_sept_holdout']:.2f}). September prices are less spread out
@@ -385,9 +385,9 @@ scores September. Imputation and TF-IDF vocabulary are fit inside each training 
   feature that accounts for it. Treat R² as describing these snapshots, not a stable property of Boston.
 - These are associations among listings in the snapshots. They are not causal effects and not what guests paid.
 
-## Listing title text check (June, unadjusted)
+## Listing description text check (June, unadjusted)
 
-Average listing title length is {tc['mean_words']:.1f} words (missing: {tc['missing_share']:.1%}; overall June median price: ${tc['overall_median_price_usd']:,.0f}).
+Average listing description length is {tc['mean_words']:.1f} words (missing: {tc['missing_share']:.1%}; overall June median price: ${tc['overall_median_price_usd']:,.0f}).
 
 {chr(10).join(kw_rows)}
 
